@@ -52,13 +52,12 @@ class LaporBencanaController extends Controller
         $path = $request->file('foto')->storeAs($folder, Str::uuid() . '.' . $ext, $disk);
 
         $laporan = DB::transaction(function () use ($data, $path) {
-            return LaporanBencana::create([
-                ...collect($data)->except('foto')->all(),
+            return LaporanBencana::create(array_merge(collect($data)->except('foto')->all(), [
                 'kode'    => LaporanBencana::buatKode(),
                 'foto'    => $path,
                 'user_id' => auth()->id(),
                 'status'  => LaporanBencana::MENUNGGU,
-            ]);
+            ]));
         });
 
         // notifikasi di aplikasi ke semua yang boleh memverifikasi

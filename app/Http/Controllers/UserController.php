@@ -29,6 +29,7 @@ class UserController extends Controller
             'username' => $data['username'],
             'email'    => $data['email'],
             'unit_id'  => $data['unit_id'] ?? null,
+            'no_hp'    => $data['no_hp'] ?? null,
             'password' => Hash::make($data['password']),
         ]);
 
@@ -51,6 +52,7 @@ class UserController extends Controller
             'username' => $data['username'],
             'email'    => $data['email'],
             'unit_id'  => $data['unit_id'] ?? null,
+            'no_hp'    => $data['no_hp'] ?? null,
         ]);
 
         if ($request->filled('password')) {
@@ -92,16 +94,23 @@ class UserController extends Controller
 
     private function validateUser(Request $request, ?User $user = null): array
     {
+        // 0812-3456-7890 / +62 812... -> 6281234567890
+        $request->merge(['no_hp' => User::normalisasiNoHp($request->input('no_hp'))]);
+
         return $request->validate([
             'name'     => 'required|string|max:255',
             'username' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique('users', 'username')->ignore($user?->id)],
             'email'    => ['required', 'email', Rule::unique('users', 'email')->ignore($user?->id)],
             'unit_id'  => 'nullable|exists:units,id',
+            'no_hp'    => ['nullable', 'regex:/^62\d{8,13}$/'],
             'password' => ($user ? 'nullable' : 'required') . '|string|min:6|confirmed',
             'role'     => 'required|array',
             'role.*'   => ['string', Rule::in($this->assignableRoles()->pluck('name'))],
-        ], [], [
+        ], [
+            'no_hp.regex' => 'Format No. HP tidak valid. Contoh: 081234567890',
+        ], [
             'unit_id' => 'unit',
+            'no_hp'   => 'No. HP',
         ]);
     }
 
@@ -129,6 +138,8 @@ class UserController extends Controller
             'username' => $user->username,
             'email'    => $user->email,
             'unit_id'  => $user->unit_id,
+            'no_hp'    => $user->no_hp,
+            'no_hp_tampil' => $user->no_hp_tampil,
             'unit'     => $user->unit?->nama ?? '-',
             'role'     => implode(', ', $user->getRoleNames()->toArray()),
             'is_superadmin' => $user->isSuperadmin(),

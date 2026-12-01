@@ -26,20 +26,25 @@
                 <!-- Baris Nama & Email -->
                 <!-- Baris Username, Nama & Email -->
                 <div class="row g-2 mb-3">
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label for="name" class="form-label">Nama</label>
                         <input type="text" name="name" id="name" class="form-control form-control-sm"
                             placeholder="Masukkan Nama" required>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label for="username" class="form-label">Username</label>
                         <input type="text" name="username" id="username" class="form-control form-control-sm"
                             placeholder="Masukkan Username" required>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label for="email" class="form-label">Email</label>
                         <input type="email" name="email" id="email" class="form-control form-control-sm"
                             placeholder="Masukkan Email" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="no_hp" class="form-label">No. HP <small class="text-muted">(WhatsApp)</small></label>
+                        <input type="tel" name="no_hp" id="no_hp" class="form-control form-control-sm"
+                            placeholder="081234567890" inputmode="tel" autocomplete="tel">
                     </div>
                 </div>
 
@@ -100,6 +105,7 @@
                         <th>Nama</th>
                         <th>Username</th>
                         <th>Email</th>
+                        <th>No. HP</th>
                         <th>Unit</th>
                         <th>Role</th>
                         <th width="150">Aksi</th>
@@ -108,10 +114,11 @@
                 <tbody>
                     @foreach ($users as $user)
                     @php $locked = $user->isSuperadmin() && !auth()->user()->isSuperadmin(); @endphp
-                    <tr data-id="{{ $user->id }}" data-unit-id="{{ $user->unit_id }}">
+                    <tr data-id="{{ $user->id }}" data-unit-id="{{ $user->unit_id }}" data-no-hp="{{ $user->no_hp }}">
                         <td>{{ $user->name }}</td>
                         <td>{{ $user->username }}</td>
                         <td>{{ $user->email }}</td>
+                        <td class="text-nowrap">{{ $user->no_hp_tampil }}</td>
                         <td>{{ $user->unit->nama ?? '-' }}</td>
                         <td>{{ $user->roles->pluck('name')->implode(', ') }}</td>
                         <td>
@@ -183,16 +190,19 @@
                     tr.find('td:eq(0)').text(res.data.name);
                     tr.find('td:eq(1)').text(res.data.username);
                     tr.find('td:eq(2)').text(res.data.email);
-                    tr.find('td:eq(3)').text(res.data.unit);
-                    tr.find('td:eq(4)').text(res.data.role);
+                    tr.find('td:eq(3)').text(res.data.no_hp_tampil);
+                    tr.find('td:eq(4)').text(res.data.unit);
+                    tr.find('td:eq(5)').text(res.data.role);
                     tr.attr('data-unit-id', res.data.unit_id || '').data('unit-id', res.data.unit_id || '');
+                    tr.attr('data-no-hp', res.data.no_hp || '').data('no-hp', res.data.no_hp || '');
                 }else{
                     // Tambah row baru
                     $('#user-table tbody').append(`
-                        <tr data-id="${res.data.id}" data-unit-id="${res.data.unit_id || ''}">
+                        <tr data-id="${res.data.id}" data-unit-id="${res.data.unit_id || ''}" data-no-hp="${res.data.no_hp || ''}">
                             <td>${$('<div>').text(res.data.name).html()}</td>
                             <td>${$('<div>').text(res.data.username).html()}</td>
                             <td>${$('<div>').text(res.data.email).html()}</td>
+                            <td class="text-nowrap">${$('<div>').text(res.data.no_hp_tampil).html()}</td>
                             <td>${$('<div>').text(res.data.unit).html()}</td>
                             <td>${$('<div>').text(res.data.role).html()}</td>
                             <td>
@@ -236,11 +246,12 @@
         let name = tr.find('td:eq(0)').text();
         let username = tr.find('td:eq(1)').text();
         let email = tr.find('td:eq(2)').text();
-        let roles = tr.find('td:eq(4)').text().split(',').map(r => r.trim());
+        let roles = tr.find('td:eq(5)').text().split(',').map(r => r.trim());
 
         $('input[name="name"]').val(name);
         $('input[name="username"]').val(username);
         $('input[name="email"]').val(email);
+        $('input[name="no_hp"]').val(tr.data('no-hp') ? '0' + String(tr.data('no-hp')).slice(2) : '');
         $('select[name="role[]"]').val(roles).trigger('change');
         $('#unit-select').val(tr.data('unit-id') || '').trigger('change');
 
