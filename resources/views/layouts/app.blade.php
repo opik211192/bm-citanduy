@@ -29,15 +29,6 @@
     <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <style>
-        body,
-        .content-wrapper,
-        .main-sidebar,
-        .main-header,
-        .main-footer {
-            font-family: 'Inter', sans-serif !important;
-            font-size: 15px;
-        }
-
         .main-sidebar {
             position: fixed !important;
             top: 0 !important;
@@ -48,6 +39,7 @@
             z-index: 1038 !important;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/notifikasi.css') }}">
     @stack('styles')
 </head>
@@ -65,15 +57,27 @@
             </ul>
 
             <!-- Right navbar links -->
+            @php
+                $adUser = Auth::user();
+                $adPeran = $adUser->getRoleNames()->first() ?? 'Pengguna';
+            @endphp
             <ul class="navbar-nav ml-auto align-items-center">
-                <li class="nav-item mr-2">
+                <li class="nav-item">
                     @include('partials.notif-bell', ['tema' => 'terang'])
                 </li>
+                <li class="nav-item d-none d-sm-block">
+                    <div class="ad-user">
+                        <span class="ad-avatar">{{ strtoupper(mb_substr($adUser->name, 0, 1)) }}</span>
+                        <span class="ad-user-text">
+                            <b>{{ $adUser->name }}</b>
+                            <small>{{ $adPeran }}{{ $adUser->unit ? ' · ' . \Illuminate\Support\Str::limit($adUser->unit->nama, 28) : '' }}</small>
+                        </span>
+                    </div>
+                </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('logout') }}" onclick="event.preventDefault();
+                    <a class="nav-link ad-logout" href="{{ route('logout') }}" title="Keluar" onclick="event.preventDefault();
                         document.getElementById('logout-form').submit();">
                         <i class="fas fa-sign-out-alt"></i>
-                        Logout
                     </a>
                     <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                         @csrf
@@ -85,12 +89,14 @@
 
         <!-- Sidebar -->
         {{-- <aside class="main-sidebar sidebar-dark-primary elevation-4"> --}}
-            <aside class="main-sidebar sidebar-light-primary elevation-4">
+            <aside class="main-sidebar sidebar-light-primary">
                 <!-- Brand Logo -->
-                <a href="#" class="brand-link text-center">
-                    <img src="{{ asset('img/citanduy.png') }}" alt="Logo Citanduy"
-                        class="brand-image img-circle elevation-3" style="opacity: .8">
-                    <span class="brand-text font-weight-bold">{{ config('webgis.app_name') }}</span>
+                <a href="{{ route('home') }}" class="brand-link" title="Buka peta">
+                    <span class="ad-brand-logo"><img src="{{ asset('img/citanduy.png') }}" alt="Logo BBWS Citanduy"></span>
+                    <span class="ad-brand-text">
+                        <b>{{ config('webgis.app_name') }}</b>
+                        <small>Panel Admin</small>
+                    </span>
                 </a>
 
                 <!-- Sidebar -->
@@ -271,10 +277,12 @@
 
                         </ul>
                     </nav>
-                    <div class="user-footer position-absolute rounded-top d-flex justify-content-center align-items-center shadow"
-                        style="bottom: 0; left: 0; width: 100%; padding: 10px 0;">
-                        <i class="fas fa-user-circle me-2"></i>
-                        <span class="fw-bold ml-2">{{ Auth::user()->name }}</span>
+                    <div class="ad-sidebar-user">
+                        <span class="ad-avatar">{{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</span>
+                        <span class="ad-user-text">
+                            <b>{{ Auth::user()->name }}</b>
+                            <small>{{ Auth::user()->getRoleNames()->first() ?? 'Pengguna' }}</small>
+                        </span>
                     </div>
                 </div>
                 <!-- /.sidebar -->
@@ -282,7 +290,7 @@
             <!-- /.main-sidebar -->
 
             <!-- Content Wrapper. Contains page content -->
-            <div class="content-wrapper pt-4">
+            <div class="content-wrapper pt-4 pb-2">
                 <!-- Main content -->
                 <section class="content">
 
@@ -295,14 +303,8 @@
 
             <!-- Main Footer -->
             <footer class="main-footer">
-                <!-- To the right -->
-                <div class="float-right d-none d-sm-inline">
-                    {{-- Anything you want --}}
-                </div>
-                <!-- Default to the left -->
-                <strong>Copyright &copy;
-                    <?php echo date('Y'); ?> <a href="#">SISDA BBWS Citanduy</a>.
-                </strong>
+                &copy; {{ date('Y') }} <a href="{{ route('home') }}">{{ config('webgis.app_name') }}</a>
+                · {{ config('webgis.app_full_name') }}
             </footer>
     </div>
 

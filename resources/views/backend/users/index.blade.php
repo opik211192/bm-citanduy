@@ -10,8 +10,18 @@
 </style>
 @endpush
 @section('content')
-<div class="container">
-    <h3 class="mb-3">Data User</h3>
+<div class="container-fluid">
+    <div class="ad-page-head">
+        <div>
+            <h3>Data User</h3>
+            <p>Kelola akun, unit kerja, nomor HP, dan peran pengguna aplikasi.</p>
+        </div>
+        @can('manage roles')
+            <div class="ad-page-head-actions">
+                <a href="{{ route('hak-akses.index') }}" class="btn btn-sm btn-light"><i class="fas fa-key mr-1"></i> Atur Hak Akses</a>
+            </div>
+        @endcan
+    </div>
 
     {{-- Alert --}}
     <div id="alert-area"></div>
@@ -108,7 +118,7 @@
                         <th>No. HP</th>
                         <th>Unit</th>
                         <th>Role</th>
-                        <th width="150">Aksi</th>
+                        <th class="ad-actions">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -121,7 +131,7 @@
                         <td class="text-nowrap">{{ $user->no_hp_tampil }}</td>
                         <td>{{ $user->unit->nama ?? '-' }}</td>
                         <td>{{ $user->roles->pluck('name')->implode(', ') }}</td>
-                        <td>
+                        <td class="ad-actions">
                             @unless($locked)
                             <a href="#" class="btn btn-sm btn-outline-dark btn-edit" title="Edit">
                                 <i class="fas fa-edit"></i>
@@ -205,8 +215,8 @@
                             <td class="text-nowrap">${$('<div>').text(res.data.no_hp_tampil).html()}</td>
                             <td>${$('<div>').text(res.data.unit).html()}</td>
                             <td>${$('<div>').text(res.data.role).html()}</td>
-                            <td>
-                                <a href="#" class="btn btn-sm btn-warning btn-edit" title="Edit">
+                            <td class="ad-actions">
+                                <a href="#" class="btn btn-sm btn-outline-dark btn-edit" title="Edit">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 <button class="btn btn-sm btn-danger btn-delete" title="Hapus">

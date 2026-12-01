@@ -32,17 +32,19 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="ad-page-head">
         <div>
-            <h3 class="mb-0">Hak Akses</h3>
-            <small class="text-muted">
+            <h3>Hak Akses</h3>
+            <p>
                 Centang untuk mengizinkan role melakukan aksi tersebut. Perubahan langsung tersimpan.
                 Role <b>Superadmin</b> selalu boleh semuanya.
-            </small>
+            </p>
         </div>
-        <a href="{{ route('roles.index') }}" class="btn btn-sm btn-outline-secondary">
-            <i class="fas fa-user-shield mr-1"></i> Kelola Role & Permission
-        </a>
+        <div class="ad-page-head-actions">
+            <a href="{{ route('roles.index') }}" class="btn btn-sm btn-light">
+                <i class="fas fa-user-shield mr-1"></i> Kelola Role &amp; Permission
+            </a>
+        </div>
     </div>
 
     <div class="card">

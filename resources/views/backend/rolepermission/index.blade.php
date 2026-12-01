@@ -1,6 +1,24 @@
 @extends('layouts.app')
 
+@push('styles')
+<style>
+    #role-table td:last-child,
+    #permission-table td:last-child { white-space: nowrap; width: 1%; }
+</style>
+@endpush
+
 @section('content')
+<div class="container-fluid">
+    <div class="ad-page-head">
+        <div>
+            <h3>Role &amp; Permission</h3>
+            <p>Tambah atau ubah nama role dan permission. Untuk mengatur siapa boleh apa, gunakan halaman Hak Akses.</p>
+        </div>
+        <div class="ad-page-head-actions">
+            <a href="{{ route('hak-akses.index') }}" class="btn btn-sm btn-dark"><i class="fas fa-key mr-1"></i> Buka Hak Akses</a>
+        </div>
+    </div>
+</div>
 <div class="row">
     <div class="col-md-6">
         <div class="container my-4">
