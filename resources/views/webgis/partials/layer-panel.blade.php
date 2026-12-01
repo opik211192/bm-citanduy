@@ -1,0 +1,130 @@
+@php
+    $colors = config('webgis');
+    $colorOf = fn (array $map, $key) => $map[strtolower(trim((string) $key))] ?? $map['default'];
+@endphp
+
+<div class="panel-backdrop" id="panel-backdrop"></div>
+
+<aside class="gis-panel" id="layer-panel" aria-label="Daftar layer">
+    <div class="lp-header">
+        <div class="lp-title">
+            <svg class="ic"><use href="#i-layers" /></svg>
+            <span>Layer</span>
+            <span class="lp-active" id="active-layer-count"></span>
+        </div>
+        <div class="lp-header-actions">
+            <button type="button" class="lp-text-btn" id="clear-layers" hidden>Matikan semua</button>
+            <button type="button" class="tb-icon-btn tb-icon-btn--light lp-close" id="close-layer-panel" title="Tutup panel">
+                <svg class="ic"><use href="#i-x" /></svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="lp-body">
+
+        {{-- ================= HIDROLOGI ================= --}}
+        <section class="lp-group" data-group="hidrologi">
+            <div class="lp-group-head" data-collapse>
+                <svg class="ic lp-chevron"><use href="#i-chevron" /></svg>
+                <span class="lp-group-title">Hidrologi</span>
+            </div>
+            <div class="lp-group-body">
+                @include('webgis.partials.layer-item', [
+                    'layer' => 'das', 'value' => 'batas', 'label' => 'Batas DAS',
+                    'color' => $colors['das_color'], 'swatch' => 'dash',
+                ])
+
+                <div class="lp-sub is-collapsed" data-group="sungai">
+                    <div class="lp-sub-head" data-collapse>
+                        <svg class="ic lp-chevron"><use href="#i-chevron" /></svg>
+                        <input type="checkbox" class="lp-check" data-group-toggle="sungai" title="Semua orde">
+                        <span class="lp-swatch lp-swatch--line" style="--c: {{ $colors['sungai_colors'][2] }}"></span>
+                        <span class="lp-label">Sungai</span>
+                        <span class="lp-count">{{ count($ordes) }} orde</span>
+                    </div>
+                    <div class="lp-sub-body">
+                        @foreach ($ordes as $orde)
+                            @include('webgis.partials.layer-item', [
+                                'layer' => 'sungai', 'value' => $orde, 'label' => 'Orde ' . $orde,
+                                'color' => $colors['sungai_colors'][$orde] ?? $colors['sungai_colors']['default'],
+                                'swatch' => 'line',
+                            ])
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- ================= DATA INFRASTRUKTUR ================= --}}
+        <section class="lp-group" data-group="aset">
+            <div class="lp-group-head" data-collapse>
+                <svg class="ic lp-chevron"><use href="#i-chevron" /></svg>
+                <input type="checkbox" class="lp-check" data-group-toggle="aset" title="Pilih semua">
+                <span class="lp-group-title">Data Infrastruktur</span>
+                <span class="lp-count">{{ number_format($asetCounts->sum(), 0, ',', '.') }}</span>
+            </div>
+            <div class="lp-group-body">
+                @foreach ($jenisPekerjaanAset as $jenis)
+                    @include('webgis.partials.layer-item', [
+                        'layer' => 'aset', 'value' => $jenis, 'label' => ucwords(strtolower($jenis)),
+                        'color' => $colorOf($colors['aset_colors'], $jenis), 'swatch' => 'dot',
+                        'count' => $asetCounts[$jenis] ?? 0,
+                    ])
+                @endforeach
+            </div>
+        </section>
+
+        {{-- ================= AIR BAKU ================= --}}
+        <section class="lp-group" data-group="airbaku">
+            <div class="lp-group-head" data-collapse>
+                <svg class="ic lp-chevron"><use href="#i-chevron" /></svg>
+                <input type="checkbox" class="lp-check" data-group-toggle="airbaku" title="Pilih semua">
+                <span class="lp-group-title">Air Baku <small>SIATAB</small></span>
+                <span class="lp-count">{{ number_format($airBakuCounts->sum(), 0, ',', '.') }}</span>
+            </div>
+            <div class="lp-group-body">
+                @foreach ($jenisAirBaku as $jenis)
+                    @include('webgis.partials.layer-item', [
+                        'layer' => 'airbaku', 'value' => $jenis, 'label' => $jenis,
+                        'color' => $colorOf($colors['airbaku_colors'], $jenis), 'swatch' => 'dot',
+                        'count' => $airBakuCounts[$jenis] ?? 0,
+                    ])
+                @endforeach
+            </div>
+        </section>
+
+        {{-- ================= DAERAH IRIGASI ================= --}}
+        <section class="lp-group" data-group="irigasi">
+            <div class="lp-group-head" data-collapse>
+                <svg class="ic lp-chevron"><use href="#i-chevron" /></svg>
+                <input type="checkbox" class="lp-check" data-group-toggle="irigasi" title="Pilih semua">
+                <span class="lp-group-title">Daerah Irigasi</span>
+            </div>
+            <div class="lp-group-body">
+                @foreach ($colors['irigasi'] as $di)
+                    <div class="lp-sub" data-group="irigasi-{{ $di['key'] }}">
+                        <div class="lp-sub-head" data-collapse>
+                            <svg class="ic lp-chevron"><use href="#i-chevron" /></svg>
+                            <input type="checkbox" class="lp-check" data-group-toggle="irigasi-{{ $di['key'] }}" title="Semua">
+                            <span class="lp-label">DI {{ $di['label'] }}</span>
+                        </div>
+                        <div class="lp-sub-body">
+                            @foreach (['area' => ['Area', 'area'], 'bangunan' => ['Bangunan', 'dot'], 'jaringan' => ['Jaringan Saluran', 'line']] as $type => [$label, $swatch])
+                                @isset($di['layers'][$type])
+                                    @include('webgis.partials.layer-item', [
+                                        'layer' => 'irigasi', 'value' => $di['key'] . ':' . $type, 'label' => $label,
+                                        'color' => $di['layers'][$type]['color'], 'swatch' => $swatch,
+                                    ])
+                                @endisset
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    </div>
+
+    <div class="lp-footer">
+        Klik titik/garis di peta untuk melihat informasi.
+    </div>
+</aside>

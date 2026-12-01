@@ -26,8 +26,7 @@
                     </thead>
                     <tbody id="fileTable">
                         @php
-                        $folderPath = public_path('js');
-                        $files = glob($folderPath . '/*.geojson');
+                        $files = array_merge(glob(public_path('geojson/*/*.geojson')) ?: [], glob(public_path('geojson/*/*/*.geojson')) ?: []);
                         @endphp
 
                         @if (count($files) > 0)
@@ -37,7 +36,7 @@
                             <td>{{ $index + 1 }}</td>
                             <td></td>
                             <td>{{ $fileName }}</td>
-                            <td><a href="{{ asset('js/' . $fileName) }}" target="_blank">Lihat File</a></td>
+                            <td><a href="{{ asset(str_replace(DIRECTORY_SEPARATOR, '/', substr($file, strlen(public_path()) + 1))) }}" target="_blank">Lihat File</a></td>
                             <td>
                                 <button class="btn btn-success btn-sm" onclick="editFile('{{ $fileName }}')">
                                     Edit

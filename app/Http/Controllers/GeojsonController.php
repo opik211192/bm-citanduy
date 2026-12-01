@@ -64,7 +64,7 @@ class GeojsonController extends Controller
 
     public function dasIndex()
     {
-        $pathDas = public_path('js/batasDas.geojson');
+        $pathDas = public_path(config('webgis.geojson.batas_das'));
         return view('backend.geojson.das.index', compact('pathDas'));
     }
 
@@ -75,21 +75,21 @@ class GeojsonController extends Controller
         ]);
 
         $file = $request->file('file_das');
-        $filename = 'batasdas.geojson';
-        $targetPath = public_path('js/' . $filename);
+        $relativePath = config('webgis.geojson.batas_das');
+        $targetPath = public_path($relativePath);
 
         // Hapus file lama kalau ada
         if (file_exists($targetPath)) {
             unlink($targetPath);
         }
 
-        // Simpan file baru
-        $file->move(public_path('js'), $filename);
+        // Simpan file baru (nama file sama persis dengan yang dibaca peta)
+        $file->move(dirname($targetPath), basename($targetPath));
 
         return response()->json([
             'success' => true,
             'message' => 'File GeoJSON berhasil diperbarui.',
-            'url' => asset('js/' . $filename)
+            'url' => asset($relativePath)
         ]);
     }
 

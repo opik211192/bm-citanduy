@@ -6,6 +6,7 @@ use App\Models\AirBaku;
 use App\Models\Aset;
 use App\Models\Benchmark;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
@@ -51,16 +52,31 @@ class HomeController extends Controller
             ->groupBy('jenis_aset')
             ->pluck('total', 'jenis_aset');
 
-        $pathGeoJson = public_path('js/sungai.geojson');
-        $dataGeoJson = json_decode(file_get_contents($pathGeoJson), true);
+        // Daftar ORDE sungai (file ~7MB, jadi hasilnya di-cache selama file tidak berubah)
+        $pathGeoJson = public_path(config('webgis.geojson.sungai'));
+        $ordes = Cache::rememberForever('webgis.sungai_ordes.' . filemtime($pathGeoJson), function () use ($pathGeoJson) {
+            $dataGeoJson = json_decode(file_get_contents($pathGeoJson), true);
 
-        $ordes =  collect($dataGeoJson['features'])
-            ->pluck('properties.ORDE')
-            ->unique()
-            ->sort()
-            ->values();
-        
+            return collect($dataGeoJson['features'])
+                ->pluck('properties.ORDE')
+                ->filter(fn ($orde) => $orde !== null)
+                ->unique()
+                ->sort()
+                ->values()
+                ->all();
+        });
+
+        $webgis = $this->webgisConfig();
+
+        // versi aset JS = waktu ubah file terbaru, supaya browser tidak memakai cache lama
+        $webgisVersion = collect(glob(public_path('js/webgis/*/*.js')) ?: [])
+            ->push(public_path('js/webgis/main.js'))
+            ->map(fn ($f) => filemtime($f))
+            ->max();
+
         return view('home', compact(
+            'webgis',
+            'webgisVersion',
             'jenisPekerjaanListBenchmark',
             'jenisPekerjaanAset',
             'jenisAirBaku',
@@ -71,4 +87,41 @@ class HomeController extends Controller
         ));
     }
 
+    /**
+     * Konfigurasi peta yang dikirim ke JavaScript (window.WEBGIS).
+     * Sumber nilai: config/webgis.php
+     */
+    private function webgisConfig(): array
+    {
+        $cfg = config('webgis');
+
+        return [
+            'center' => $cfg['center'],
+            'zoom' => $cfg['zoom'],
+            'defaultBasemap' => $cfg['default_basemap'],
+            'api' => [
+                'aset' => url('/api/data/aset'),
+                'airbaku' => url('/api/data/airbaku'),
+            ],
+            'print' => [
+                'aset' => url('/aset/print'),
+                'airbaku' => url('/airbaku/print'),
+            ],
+            'geojson' => collect($cfg['geojson'])->map(fn ($path) => asset($path))->all(),
+            'colors' => [
+                'aset' => $cfg['aset_colors'],
+                'airbaku' => $cfg['airbaku_colors'],
+                'sungai' => $cfg['sungai_colors'],
+                'das' => $cfg['das_color'],
+            ],
+            'irigasi' => collect($cfg['irigasi'])->map(fn ($di) => [
+                'key' => $di['key'],
+                'label' => $di['label'],
+                'layers' => collect($di['layers'])->map(fn ($l) => [
+                    'file' => asset($l['file']),
+                    'color' => $l['color'],
+                ])->all(),
+            ])->all(),
+        ];
+    }
 }
