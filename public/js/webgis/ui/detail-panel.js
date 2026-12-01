@@ -9,7 +9,7 @@ export function initDetailPanel(config) {
     const openTab = document.getElementById("detail-open-tab");
     const loading = document.getElementById("detail-loading");
 
-    const LABELS = { aset: "Data Infrastruktur", airbaku: "Air Baku" };
+    const LABELS = { aset: "Data Infrastruktur", airbaku: "Air Baku", bencana: "Laporan Bencana" };
 
     function open(type, id, name) {
         const base = config.print[type];

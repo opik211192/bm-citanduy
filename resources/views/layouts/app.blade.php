@@ -8,7 +8,7 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Dashboard Citanduy</title>
+    <title>@yield('title', 'Admin') — {{ config('webgis.app_name') }}</title>
 
     {{--
     <!-- Scripts -->
@@ -48,6 +48,7 @@
             z-index: 1038 !important;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/notifikasi.css') }}">
     @stack('styles')
 </head>
 
@@ -64,7 +65,10 @@
             </ul>
 
             <!-- Right navbar links -->
-            <ul class="navbar-nav ml-auto">
+            <ul class="navbar-nav ml-auto align-items-center">
+                <li class="nav-item mr-2">
+                    @include('partials.notif-bell', ['tema' => 'terang'])
+                </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('logout') }}" onclick="event.preventDefault();
                         document.getElementById('logout-form').submit();">
@@ -86,7 +90,7 @@
                 <a href="#" class="brand-link text-center">
                     <img src="{{ asset('img/citanduy.png') }}" alt="Logo Citanduy"
                         class="brand-image img-circle elevation-3" style="opacity: .8">
-                    <span class="brand-text font-weight-light">SIG Citanduy</span>
+                    <span class="brand-text font-weight-bold">{{ config('webgis.app_name') }}</span>
                 </a>
 
                 <!-- Sidebar -->
@@ -134,6 +138,31 @@
                                     class="nav-link {{ request()->routeIs('airbaku.*') ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-tint"></i>
                                     <p>Air Baku (SIATAB)</p>
+                                </a>
+                            </li>
+                            @endcan
+
+                            <!-- Bencana -->
+                            @can('view laporan bencana')
+                            @php $bencanaMenunggu = \App\Models\LaporanBencana::where('status', 'menunggu')->count(); @endphp
+                            <li class="nav-item">
+                                <a href="{{ route('bencana.admin.index') }}"
+                                    class="nav-link {{ request()->routeIs('bencana.admin.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-house-flood-water"></i>
+                                    <p>
+                                        Laporan Bencana
+                                        @if ($bencanaMenunggu)
+                                        <span class="right badge badge-danger" title="Menunggu verifikasi">{{ $bencanaMenunggu }}</span>
+                                        @endif
+                                    </p>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('create laporan bencana')
+                            <li class="nav-item">
+                                <a href="{{ route('bencana.lapor') }}" class="nav-link">
+                                    <i class="nav-icon fas fa-camera"></i>
+                                    <p>Lapor Bencana</p>
                                 </a>
                             </li>
                             @endcan
@@ -246,6 +275,7 @@
     <script src="{{ asset('js/adminlte.min.js') }}"></script>
     <script src="{{ asset('js/datatables.min.js') }}"></script>
     <script src="{{ asset('js/UTMLatLng.js') }}"></script>
+    <script src="{{ asset('js/notifikasi.js') }}"></script>
     @stack('scripts')
 </body>
 

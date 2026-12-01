@@ -4,10 +4,10 @@
             <svg class="ic"><use href="#i-panel" /></svg>
         </button>
         <a href="{{ route('home') }}" class="tb-brand">
-            <img src="{{ asset('img/citanduy.png') }}" alt="Logo Citanduy">
+            <span class="tb-logo"><img src="{{ asset('img/citanduy.png') }}" alt="Logo BBWS Citanduy"></span>
             <span class="tb-brand-text">
-                <strong>SIG Citanduy</strong>
-                <small>Sistem Informasi Geospasial</small>
+                <strong>{{ config('webgis.app_name') }}</strong>
+                <small>{{ config('webgis.app_full_name') }}</small>
             </span>
         </a>
     </div>
@@ -23,6 +23,12 @@
     </div>
 
     <nav class="tb-right">
+        @can('create laporan bencana')
+            <a href="{{ route('bencana.lapor') }}" class="tb-link tb-link--lapor" title="Laporkan bencana dari lapangan">
+                <svg class="ic"><use href="#i-alert" /></svg><span>Lapor Bencana</span>
+            </a>
+        @endcan
+        @include('partials.notif-bell', ['tema' => 'gelap'])
         @can('view dashboard')
             <a href="{{ route('dashboard') }}" class="tb-link" title="Dashboard admin">
                 <svg class="ic"><use href="#i-dashboard" /></svg><span>Dashboard</span>

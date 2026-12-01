@@ -118,9 +118,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
     text-decoration: none;
 }
 
-.tb-brand img {
-    height: 32px;
+/* logo diletakkan di lencana putih supaya warna navy-nya tetap terlihat di topbar gelap */
+.tb-logo {
+    height: 38px;
+    padding: 4px 7px;
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 9px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .25), inset 0 0 0 1px rgba(255, 255, 255, .6);
+    flex-shrink: 0;
+}
+
+.tb-logo img {
+    height: 100%;
     width: auto;
+    display: block;
 }
 
 .tb-brand-text {
@@ -1067,7 +1080,7 @@ body.detail-open .gis-detail { margin-right: 0; }
 
     .gis-topbar { gap: 8px; padding: 0 8px; }
     .tb-brand-text small { display: none; }
-    .tb-brand img { height: 28px; }
+    .tb-logo { height: 34px; padding: 3px 6px; }
     .tb-user { border: 0; padding: 0; }
     .tb-search input { padding-right: 36px; }
 
@@ -1138,3 +1151,72 @@ body.detail-open .gis-detail { margin-right: 0; }
     color: var(--muted);
     white-space: nowrap;
 }
+
+/* ------------------------------------------------------------- layer bencana */
+.lp-group--bencana .lp-group-title { color: #b91c1c; }
+
+.lp-daterange {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0 8px 8px;
+    color: var(--muted);
+}
+
+.lp-daterange .ic { width: 16px; height: 16px; }
+
+.lp-daterange input {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    padding: 0 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: 12px "Inter", sans-serif;
+    color: var(--ink);
+}
+
+.lp-daterange input:focus { outline: none; border-color: var(--accent); }
+
+.lp-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 0 6px 8px;
+}
+
+.lp-presets button {
+    padding: 3px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 11.5px;
+    color: var(--ink-2);
+}
+
+.lp-presets button:hover { background: var(--hover); }
+.lp-presets button.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* foto di popup */
+.gp-img {
+    display: block;
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    background: var(--chrome);
+}
+
+.gis-popup .gp-img ~ .gp-head { padding-top: 12px; }
+
+.gis-popup .leaflet-popup-content-wrapper:has(.gp-img) a.leaflet-popup-close-button {
+    background: rgba(255, 255, 255, .92);
+    color: var(--ink);
+}
+
+/* tombol lapor di topbar */
+.tb-link--lapor {
+    background: rgba(239, 68, 68, .14);
+    color: #fecaca;
+}
+
+.tb-link--lapor:hover { background: rgba(239, 68, 68, .25); color: #fff; }

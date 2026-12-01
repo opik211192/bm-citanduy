@@ -24,7 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        // tanggal relatif dalam bahasa Indonesia ("5 menit yang lalu")
+        \Carbon\Carbon::setLocale('id');
+
         if (config('app.env') === 'production') {
             URL::forceScheme('https');
         }

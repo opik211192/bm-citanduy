@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Informasi Geospasial Citanduy</title>
+    <title>{{ config('webgis.app_name') }} — {{ config('webgis.app_full_name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('img/citanduy.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="{{ asset('css/notifikasi.css') }}?v={{ filemtime(public_path('css/notifikasi.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/webgis.css') }}?v={{ filemtime(public_path('css/webgis.css')) }}">
 </head>
 
@@ -44,6 +45,7 @@
     <script>
         window.WEBGIS = @json($webgis);
     </script>
+    <script src="{{ asset('js/notifikasi.js') }}?v={{ filemtime(public_path('js/notifikasi.js')) }}"></script>
     <script type="module" src="{{ asset('js/webgis/main.js') }}?v={{ $webgisVersion }}"></script>
 </body>
 

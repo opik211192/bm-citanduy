@@ -8,8 +8,9 @@ export const html = (value) => ({ __html: value });
  * popupCard({ color, title, subtitle, rows, actions })
  * - rows: [[label, value], ...]  baris yang nilainya kosong otomatis disembunyikan
  * - actions: [{ label, icon, href }] atau [{ label, icon, action, type, id }]
+ * - image  : URL foto (opsional) ditampilkan di atas
  */
-export function popupCard({ color, title, subtitle, rows = [], actions = [] }) {
+export function popupCard({ color, title, subtitle, rows = [], actions = [], image = null }) {
     const body = rows
         .filter(([, v]) => !isBlank(v?.__html ?? v))
         .map(
@@ -32,6 +33,7 @@ export function popupCard({ color, title, subtitle, rows = [], actions = [] }) {
 
     return `
         <div class="gp">
+            ${image ? `<img class="gp-img" src="${esc(image)}" alt="" loading="lazy">` : ""}
             <div class="gp-head">
                 <span class="gp-dot" style="background:${esc(color)}"></span>
                 <div>

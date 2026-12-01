@@ -22,6 +22,36 @@
 
     <div class="lp-body">
 
+        {{-- ================= BENCANA (laporan terverifikasi) ================= --}}
+        <section class="lp-group lp-group--bencana" data-group="bencana">
+            <div class="lp-group-head" data-collapse>
+                <svg class="ic lp-chevron"><use href="#i-chevron" /></svg>
+                <input type="checkbox" class="lp-check" data-group-toggle="bencana" title="Pilih semua">
+                <span class="lp-group-title">Laporan Bencana</span>
+                <span class="lp-count" data-count-key="bencana-total">–</span>
+            </div>
+            <div class="lp-group-body">
+                <div class="lp-daterange" id="bencana-filter">
+                    <svg class="ic"><use href="#i-calendar" /></svg>
+                    <input type="date" id="bencana-dari" value="{{ $bencanaDari }}" max="{{ $bencanaSampai }}" aria-label="Dari tanggal">
+                    <span>–</span>
+                    <input type="date" id="bencana-sampai" value="{{ $bencanaSampai }}" max="{{ $bencanaSampai }}" aria-label="Sampai tanggal">
+                </div>
+                <div class="lp-presets">
+                    <button type="button" data-preset="7">7 hari</button>
+                    <button type="button" data-preset="30" class="is-active">30 hari</button>
+                    <button type="button" data-preset="365">1 tahun</button>
+                    <button type="button" data-preset="all">Semua</button>
+                </div>
+                @foreach (config('bencana.jenis') as $jenis => $warna)
+                    @include('webgis.partials.layer-item', [
+                        'layer' => 'bencana', 'value' => $jenis, 'label' => $jenis,
+                        'color' => $warna, 'swatch' => 'dot', 'countKey' => 'bencana:' . $jenis,
+                    ])
+                @endforeach
+            </div>
+        </section>
+
         {{-- ================= HIDROLOGI ================= --}}
         <section class="lp-group" data-group="hidrologi">
             <div class="lp-group-head" data-collapse>

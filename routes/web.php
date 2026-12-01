@@ -7,7 +7,10 @@ use App\Http\Controllers\BenchmarkController;
 use App\Http\Controllers\BmController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DependantDropdownController;
+use App\Http\Controllers\BencanaController;
 use App\Http\Controllers\GeojsonController;
+use App\Http\Controllers\LaporBencanaController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\HakAksesController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KonsultanController;
@@ -194,3 +197,33 @@ Route::get('/villages', [DependantDropdownController::class, 'villages'])->name(
 Route::get('log-viewers', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index'])
         ->middleware(['auth', 'permission:view log'])
         ->name('log-viewers');
+/*
+|--------------------------------------------------------------------------
+| Pelaporan Bencana
+|--------------------------------------------------------------------------
+| - Petugas lapangan  : /lapor-bencana (permission: create laporan bencana)
+| - Admin/verifikator : /admin/bencana (view / verify / delete laporan bencana)
+| - Peta Home         : /bencana/peta-data (hanya laporan terverifikasi)
+*/
+Route::middleware(['auth'])->group(function () {
+    Route::get('/lapor-bencana', [LaporBencanaController::class, 'create'])
+        ->middleware('permission:create laporan bencana')->name('bencana.lapor');
+    Route::post('/lapor-bencana', [LaporBencanaController::class, 'store'])
+        ->middleware('permission:create laporan bencana')->name('bencana.lapor.store');
+
+    Route::prefix('admin/bencana')->name('bencana.admin.')->group(function () {
+        Route::get('/', [BencanaController::class, 'index'])->middleware('permission:view laporan bencana')->name('index');
+        Route::get('/{laporan}', [BencanaController::class, 'show'])->middleware('permission:view laporan bencana')->name('show');
+        Route::post('/{laporan}/verifikasi', [BencanaController::class, 'verifikasi'])->middleware('permission:verify laporan bencana')->name('verifikasi');
+        Route::delete('/{laporan}', [BencanaController::class, 'destroy'])->middleware('permission:delete laporan bencana')->name('destroy');
+    });
+
+    Route::get('/bencana/peta-data', [BencanaController::class, 'peta'])->name('bencana.peta');
+    Route::get('/bencana/{laporan}/foto', [BencanaController::class, 'foto'])->name('bencana.foto');
+    Route::get('/bencana/{laporan}', [BencanaController::class, 'detail'])->name('bencana.detail');
+
+    // Notifikasi di aplikasi
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/{id}/buka', [NotifikasiController::class, 'buka'])->name('notifikasi.buka');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+});

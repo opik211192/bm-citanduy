@@ -74,7 +74,13 @@ class HomeController extends Controller
             ->map(fn ($f) => filemtime($f))
             ->max();
 
+        // filter tanggal default layer Bencana
+        $bencanaSampai = now()->toDateString();
+        $bencanaDari = now()->subDays(config('bencana.default_hari'))->toDateString();
+
         return view('home', compact(
+            'bencanaDari',
+            'bencanaSampai',
             'webgis',
             'webgisVersion',
             'jenisPekerjaanListBenchmark',
@@ -106,6 +112,11 @@ class HomeController extends Controller
             'print' => [
                 'aset' => url('/aset/print'),
                 'airbaku' => url('/airbaku/print'),
+                'bencana' => url('/bencana'),
+            ],
+            'bencana' => [
+                'url' => route('bencana.peta'),
+                'warna' => config('bencana.jenis'),
             ],
             'geojson' => collect($cfg['geojson'])->map(fn ($path) => asset($path))->all(),
             'colors' => [

@@ -15,6 +15,10 @@
 
 return [
 
+    // Nama aplikasi (dipakai di judul halaman, topbar, login, sidebar admin)
+    'app_name'      => 'SIGI Citanduy',
+    'app_full_name' => 'Sistem Informasi Geospasial Citanduy',
+
     // Posisi & zoom awal peta
     'center' => [-7.2098686, 108.237827],
     'zoom'   => 9,

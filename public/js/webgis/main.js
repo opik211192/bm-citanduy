@@ -2,7 +2,7 @@
 //
 // Struktur folder:
 //   core/    -> peta, basemap, simbol titik, template popup, registry, utilitas
-//   layers/  -> satu file per jenis data (aset, airbaku, das, sungai, irigasi)
+//   layers/  -> satu file per jenis data (aset, airbaku, das, sungai, irigasi, bencana)
 //   ui/      -> komponen antarmuka (panel layer, pencarian, toolbar, status bar, detail)
 //
 // Konfigurasi (URL API, path GeoJSON, warna) dikirim dari Blade lewat window.WEBGIS,
@@ -10,6 +10,7 @@
 import { createMap } from "./core/map.js";
 import { initAirBakuLayer } from "./layers/airbaku.js";
 import { initAsetLayer } from "./layers/aset.js";
+import { initBencanaLayer } from "./layers/bencana.js";
 import { initDasLayer } from "./layers/das.js";
 import { initIrigasiLayer } from "./layers/irigasi.js";
 import { initSungaiLayer } from "./layers/sungai.js";
@@ -28,6 +29,7 @@ initSungaiLayer(config);
 initAsetLayer(config);
 initAirBakuLayer(config);
 initIrigasiLayer(config);
+initBencanaLayer(config);
 
 initLayerPanel();
 initSearch();

@@ -1,0 +1,158 @@
+/* Halaman admin Laporan Bencana */
+.ba-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.ba-head h3 { margin: 2px 0 2px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.ba-head small { color: #64748b; }
+.ba-back { font-size: 13px; color: #64748b; }
+
+.ba-dot,
+.ba-jenis i,
+.ba-tabs a i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(15, 23, 42, .12);
+}
+
+.ba-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.ba-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #334155;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.ba-tabs a:hover { text-decoration: none; background: #f8fafc; color: #0f172a; }
+.ba-tabs a.is-active { background: #0f172a; border-color: #0f172a; color: #fff; }
+.ba-tabs a i { width: 9px; height: 9px; box-shadow: none; }
+
+.ba-tabs a span {
+    min-width: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(100, 116, 139, .15);
+    font-size: 12px;
+    text-align: center;
+}
+
+.ba-tabs a.is-active span { background: rgba(255, 255, 255, .2); }
+
+.ba-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.ba-filter label { display: block; margin-bottom: 3px; font-size: 12px; font-weight: 600; color: #64748b; }
+.ba-filter-q { flex: 1; min-width: 180px; }
+.ba-filter-btn { display: flex; gap: 6px; }
+
+.ba-card { border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: none; overflow: hidden; }
+
+.ba-map { height: 420px; }
+.ba-map--lg { height: 360px; }
+
+.ba-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 8px 12px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.ba-legend i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 50%;
+    border: 3px solid;
+    vertical-align: -2px;
+}
+
+.ba-table thead th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: #64748b;
+    background: #f8fafc;
+    border-top: 0;
+}
+
+.ba-table tbody tr { cursor: pointer; }
+.ba-table td { vertical-align: middle; }
+
+.ba-thumb {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #e2e8f0;
+}
+
+.ba-jenis { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.ba-jenis i { width: 10px; height: 10px; }
+.ba-lokasi { color: #334155; }
+
+.ba-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--c);
+    background: color-mix(in srgb, var(--c) 12%, #fff);
+}
+
+.ba-badge--lg { padding: 6px 14px; font-size: 13px; }
+
+.ba-photo {
+    display: block;
+    width: 100%;
+    max-height: 480px;
+    object-fit: contain;
+    background: #0b1324;
+}
+
+.ba-dl {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 10px 16px;
+    margin: 0;
+}
+
+.ba-dl dt { font-weight: 500; color: #64748b; }
+.ba-dl dd { margin: 0; color: #0f172a; }
+.ba-pre { white-space: pre-line; }
+
+.ba-verif-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ba-verif-btns .btn-success { flex: 1; }

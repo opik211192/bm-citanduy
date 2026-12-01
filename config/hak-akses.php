@@ -38,6 +38,12 @@ return [
             'delete benchmark' => 'Hapus data',
             'import benchmark' => 'Import data',
         ],
+        'Bencana' => [
+            'create laporan bencana' => 'Kirim laporan dari lapangan',
+            'view laporan bencana'   => 'Lihat semua laporan (admin)',
+            'verify laporan bencana' => 'Verifikasi / tolak laporan',
+            'delete laporan bencana' => 'Hapus laporan',
+        ],
         'Data DAS' => [
             'manage das' => 'Kelola file GeoJSON DAS',
         ],
@@ -65,5 +71,6 @@ return [
         'Benchmark Manager'     => ['view benchmark', 'create benchmark', 'edit benchmark', 'delete benchmark', 'import benchmark'],
         'Benchmark writer'      => ['view benchmark', 'create benchmark', 'edit benchmark'],
         'Data Das Manager'      => ['view dashboard', 'manage das'],
+        'Petugas Lapangan'      => ['create laporan bencana'],
     ],
 ];
