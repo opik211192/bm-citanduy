@@ -52,11 +52,11 @@
             </div>
         </section>
 
-        {{-- ================= HIDROLOGI ================= --}}
-        <section class="lp-group" data-group="hidrologi">
+        {{-- ================= DAS CITANDUY ================= --}}
+        <section class="lp-group" data-group="das-citanduy">
             <div class="lp-group-head" data-collapse>
                 <svg class="ic lp-chevron"><use href="#i-chevron" /></svg>
-                <span class="lp-group-title">Hidrologi</span>
+                <span class="lp-group-title">DAS Citanduy</span>
             </div>
             <div class="lp-group-body">
                 @include('webgis.partials.layer-item', [
