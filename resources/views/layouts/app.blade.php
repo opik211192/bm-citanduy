@@ -120,74 +120,110 @@
                             </li>
                             @endcan
 
-                            <!-- Infrastruktur -->
-                            @can('view infrastruktur')
-                            <li class="nav-item">
-                                <a href="{{ route('aset.index') }}"
-                                    class="nav-link {{ request()->routeIs('aset.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-building"></i>
-                                    <p>Infrastruktur</p>
+                            <!-- ================= Data Aset ================= -->
+                            @canany(['view infrastruktur', 'view airbaku', 'manage das', 'view benchmark'])
+                            @php $menuAsetAktif = request()->routeIs('aset.*', 'airbaku.*', 'batas-das.*', 'bm.*', 'benchmark.*'); @endphp
+                            <li class="nav-item {{ $menuAsetAktif ? 'menu-open' : '' }}">
+                                <a href="#" class="nav-link {{ $menuAsetAktif ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-layer-group"></i>
+                                    <p>
+                                        Data Aset
+                                        <i class="right fas fa-angle-left"></i>
+                                    </p>
                                 </a>
-                            </li>
-                            @endcan
 
-                            <!-- Air Baku -->
-                            @can('view airbaku')
-                            <li class="nav-item">
-                                <a href="{{ route('airbaku.index') }}"
-                                    class="nav-link {{ request()->routeIs('airbaku.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-tint"></i>
-                                    <p>Air Baku (SIATAB)</p>
-                                </a>
-                            </li>
-                            @endcan
+                                <ul class="nav nav-treeview">
+                                    @can('view infrastruktur')
+                                    <li class="nav-item">
+                                        <a href="{{ route('aset.index') }}"
+                                            class="nav-link {{ request()->routeIs('aset.*') ? 'active' : '' }}">
+                                            <i class="fas fa-building nav-icon"></i>
+                                            <p>Infrastruktur</p>
+                                        </a>
+                                    </li>
+                                    @endcan
 
-                            <!-- Bencana -->
-                            @can('view laporan bencana')
-                            @php $bencanaMenunggu = \App\Models\LaporanBencana::where('status', 'menunggu')->count(); @endphp
-                            <li class="nav-item">
-                                <a href="{{ route('bencana.admin.index') }}"
-                                    class="nav-link {{ request()->routeIs('bencana.admin.*') ? 'active' : '' }}">
+                                    @can('view airbaku')
+                                    <li class="nav-item">
+                                        <a href="{{ route('airbaku.index') }}"
+                                            class="nav-link {{ request()->routeIs('airbaku.*') ? 'active' : '' }}">
+                                            <i class="fas fa-tint nav-icon"></i>
+                                            <p>Air Baku (SIATAB)</p>
+                                        </a>
+                                    </li>
+                                    @endcan
+
+                                    @can('manage das')
+                                    <li class="nav-item">
+                                        <a href="{{ route('batas-das.index') }}"
+                                            class="nav-link {{ request()->routeIs('batas-das.*') ? 'active' : '' }}">
+                                            <i class="fas fa-water nav-icon"></i>
+                                            <p>Data DAS</p>
+                                        </a>
+                                    </li>
+                                    @endcan
+
+                                    @can('view benchmark')
+                                    <li class="nav-item">
+                                        <a href="{{ route('bm.index') }}"
+                                            class="nav-link {{ request()->routeIs('bm.*', 'benchmark.*') ? 'active' : '' }}">
+                                            <i class="fas fa-map-marked-alt nav-icon"></i>
+                                            <p>Benchmark</p>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                </ul>
+                            </li>
+                            @endcanany
+
+                            <!-- ================= Data Bencana ================= -->
+                            @canany(['view laporan bencana', 'create laporan bencana'])
+                            @php
+                                $menuBencanaAktif = request()->routeIs('bencana.admin.*', 'bencana.lapor');
+                                $bencanaMenunggu = auth()->user()->can('view laporan bencana')
+                                    ? \App\Models\LaporanBencana::where('status', 'menunggu')->count()
+                                    : 0;
+                            @endphp
+                            <li class="nav-item {{ $menuBencanaAktif ? 'menu-open' : '' }}">
+                                <a href="#" class="nav-link {{ $menuBencanaAktif ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-house-flood-water"></i>
                                     <p>
-                                        Laporan Bencana
+                                        Data Bencana
+                                        <i class="right fas fa-angle-left"></i>
                                         @if ($bencanaMenunggu)
-                                        <span class="right badge badge-danger" title="Menunggu verifikasi">{{ $bencanaMenunggu }}</span>
+                                        <span class="right badge badge-danger" title="Laporan menunggu verifikasi">{{ $bencanaMenunggu }}</span>
                                         @endif
                                     </p>
                                 </a>
-                            </li>
-                            @endcan
-                            @can('create laporan bencana')
-                            <li class="nav-item">
-                                <a href="{{ route('bencana.lapor') }}" class="nav-link">
-                                    <i class="nav-icon fas fa-camera"></i>
-                                    <p>Lapor Bencana</p>
-                                </a>
-                            </li>
-                            @endcan
 
-                            <!-- Data DAS -->
-                            @can('manage das')
-                            <li class="nav-item">
-                                <a href="{{ route('batas-das.index') }}"
-                                    class="nav-link {{ request()->routeIs('batas-das.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-water"></i>
-                                    <p>Data Das</p>
-                                </a>
-                            </li>
-                            @endcan
+                                <ul class="nav nav-treeview">
+                                    @can('view laporan bencana')
+                                    <li class="nav-item">
+                                        <a href="{{ route('bencana.admin.index') }}"
+                                            class="nav-link {{ request()->routeIs('bencana.admin.*') ? 'active' : '' }}">
+                                            <i class="fas fa-clipboard-list nav-icon"></i>
+                                            <p>
+                                                Laporan Bencana
+                                                @if ($bencanaMenunggu)
+                                                <span class="right badge badge-danger">{{ $bencanaMenunggu }}</span>
+                                                @endif
+                                            </p>
+                                        </a>
+                                    </li>
+                                    @endcan
 
-                            <!-- Benchmark -->
-                            @can('view benchmark')
-                            <li class="nav-item">
-                                <a href="{{ route('bm.index') }}"
-                                    class="nav-link {{ request()->routeIs('bm.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-map-marked-alt"></i>
-                                    <p>Benchmark</p>
-                                </a>
+                                    @can('create laporan bencana')
+                                    <li class="nav-item">
+                                        <a href="{{ route('bencana.lapor') }}"
+                                            class="nav-link {{ request()->routeIs('bencana.lapor') ? 'active' : '' }}">
+                                            <i class="fas fa-camera nav-icon"></i>
+                                            <p>Lapor Bencana</p>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                </ul>
                             </li>
-                            @endcan
+                            @endcanany
 
                             <!-- Manajemen User -->
                             @canany(['manage users', 'manage roles'])
