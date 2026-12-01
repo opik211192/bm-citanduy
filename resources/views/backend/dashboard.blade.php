@@ -1,254 +1,240 @@
 @extends('layouts.app')
-@section('menu','active')
+@section('title', 'Dashboard')
 
 @push('styles')
-<style>
-    /* warna konsisten untuk semua komponen (badge, small-box, chart, dll.) */
-    .color-sumur {
-        background-color: #198754 !important;
-        /* hijau */
-        color: #fff !important;
-    }
-
-    .color-mata-air {
-        background-color: #20c997 !important;
-        /* teal */
-        color: #fff !important;
-    }
-
-    .color-intake {
-        background-color: #0dcaf0 !important;
-        /* cyan */
-        color: #fff !important;
-    }
-
-    .color-pah {
-        background-color: #ffc107 !important;
-        /* kuning */
-        color: #212529 !important;
-        /* teks gelap biar kebaca */
-    }
-
-    .color-tampungan {
-        background-color: #9f4951 !important;
-        /* merah */
-        color: #fff !important;
-    }
-</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ filemtime(public_path('css/dashboard.css')) }}">
 @endpush
+
 @section('content')
-<div class="row">
-    <!-- Infrastruktur Card -->
-    <div class="col-lg-6 col-12 mb-4">
-        <div class="card shadow-lg border-0 rounded-lg">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Data Infrastruktur</h5>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <!-- Embung -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box bg-primary shadow rounded-lg">
-                            <div class="inner">
-                                <h3>{{ $embung_count }}</h3>
-                                <p class="font-weight-bold">Embung</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-water"></i></div>
-                        </div>
-                    </div>
-                    <!-- Bendung -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box bg-secondary shadow rounded-lg">
-                            <div class="inner">
-                                <h3>{{ $bendung_count }}</h3>
-                                <p class="font-weight-bold">Bendung</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-stream"></i></div>
-                        </div>
-                    </div>
-                    <!-- Bendungan -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box bg-info shadow rounded-lg">
-                            <div class="inner">
-                                <h3>{{ $bendungan_count }}</h3>
-                                <p class="font-weight-bold">Bendungan</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-landmark"></i></div>
-                        </div>
-                    </div>
-                    <!-- Pengaman Pantai -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box shadow rounded-lg" style="background-color:#6f42c1; color:white;">
-                            <div class="inner">
-                                <h3>{{ $pengaman_pantai_count }}</h3>
-                                <p class="font-weight-bold">Pengaman Pantai</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-umbrella-beach"></i></div>
-                        </div>
-                    </div>
-                    <!-- Pengendali Sedimen -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box shadow rounded-lg" style="background-color:#9c956d; color:white;">
-                            <div class="inner">
-                                <h3>{{ $pengendali_sedimen_count }}</h3>
-                                <p class="font-weight-bold">Pengendali Sedimen</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-mountain"></i></div>
-                        </div>
-                    </div>
-                    <!-- Pengendali Banjir -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box shadow rounded-lg" style="background-color:#ff4fa3; color:black;">
-                            <div class="inner">
-                                <h3>{{ $pengendali_banjir_count }}</h3>
-                                <p class="font-weight-bold">Pengendali Banjir</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-house-flood-water"></i></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+@php
+    $jam = now()->hour;
+    $salam = $jam < 11 ? 'Selamat pagi' : ($jam < 15 ? 'Selamat siang' : ($jam < 18 ? 'Selamat sore' : 'Selamat malam'));
+    $fmt = fn ($n) => number_format($n, 0, ',', '.');
+@endphp
+
+<div class="container-fluid db">
+
+    {{-- ================= Header ================= --}}
+    <div class="db-head">
+        <div>
+            <h3>Dashboard</h3>
+            <p>{{ $salam }}, <b>{{ auth()->user()->name }}</b> · {{ now()->translatedFormat('l, d F Y') }}</p>
+        </div>
+        <div class="db-head-actions">
+            <a href="{{ route('home') }}" class="btn btn-sm btn-light border"><i class="fas fa-map mr-1"></i> Buka Peta</a>
+            @can('view laporan bencana')
+                <a href="{{ route('bencana.admin.index', ['status' => 'menunggu']) }}" class="btn btn-sm btn-dark">
+                    <i class="fas fa-clipboard-check mr-1"></i> Verifikasi Laporan
+                </a>
+            @endcan
         </div>
     </div>
 
-    <!-- Air Baku Card -->
-    <div class="col-lg-6 col-12 mb-4">
-        <div class="card shadow-lg border-0 rounded-lg">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Data Air Baku</h5>
+    {{-- ================= Angka utama ================= --}}
+    <div class="db-kpis">
+        @if ($bencana)
+            <a href="{{ route('bencana.admin.index', ['status' => 'menunggu']) }}" class="db-kpi {{ $bencana['status']['menunggu']['total'] ? 'is-alert' : '' }}">
+                <span class="db-kpi-icon"><i class="fas fa-bell"></i></span>
+                <span class="db-kpi-label">Menunggu verifikasi</span>
+                <span class="db-kpi-value">{{ $fmt($bencana['status']['menunggu']['total']) }}</span>
+                <span class="db-kpi-sub">laporan bencana perlu dicek</span>
+            </a>
+            <a href="{{ route('bencana.admin.index') }}" class="db-kpi">
+                <span class="db-kpi-icon"><i class="fas fa-house-flood-water"></i></span>
+                <span class="db-kpi-label">Laporan bencana</span>
+                <span class="db-kpi-value">{{ $fmt($bencana['total']) }}</span>
+                <span class="db-kpi-sub">{{ $fmt($bencana['bulan_ini']) }} kejadian bulan ini</span>
+            </a>
+        @endif
+        <a href="{{ auth()->user()->can('view infrastruktur') ? route('aset.index') : '#' }}" class="db-kpi">
+            <span class="db-kpi-icon"><i class="fas fa-building"></i></span>
+            <span class="db-kpi-label">Infrastruktur</span>
+            <span class="db-kpi-value">{{ $fmt($ringkasan['infrastruktur']) }}</span>
+            <span class="db-kpi-sub">aset tercatat</span>
+        </a>
+        <a href="{{ auth()->user()->can('view airbaku') ? route('airbaku.index') : '#' }}" class="db-kpi">
+            <span class="db-kpi-icon"><i class="fas fa-tint"></i></span>
+            <span class="db-kpi-label">Air baku (SIATAB)</span>
+            <span class="db-kpi-value">{{ $fmt($ringkasan['air_baku']) }}</span>
+            <span class="db-kpi-sub">titik air baku</span>
+        </a>
+        @if (!is_null($ringkasan['benchmark']))
+            <a href="{{ auth()->user()->can('view benchmark') ? route('bm.index') : '#' }}" class="db-kpi">
+                <span class="db-kpi-icon"><i class="fas fa-map-marked-alt"></i></span>
+                <span class="db-kpi-label">Benchmark</span>
+                <span class="db-kpi-value">{{ $fmt($ringkasan['benchmark']) }}</span>
+                <span class="db-kpi-sub">titik BM</span>
+            </a>
+        @else
+            <div class="db-kpi">
+                <span class="db-kpi-icon"><i class="fas fa-users"></i></span>
+                <span class="db-kpi-label">Pengguna</span>
+                <span class="db-kpi-value">{{ $fmt($ringkasan['user']) }}</span>
+                <span class="db-kpi-sub">akun terdaftar</span>
             </div>
-            <div class="card-body">
-                <div class="row">
-                    <!-- Sumur -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box color-sumur shadow rounded-lg">
-                            <div class="inner">
-                                <h3>{{ $sumur_count }}</h3>
-                                <p class="font-weight-bold">Sumur</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-tint"></i></div>
-                        </div>
-                    </div>
-                    <!-- Mata Air -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box color-mata-air shadow rounded-lg">
-                            <div class="inner">
-                                <h3>{{ $mata_air_count }}</h3>
-                                <p class="font-weight-bold">Mata Air</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-water"></i></div>
-                        </div>
-                    </div>
-                    <!-- Intake Sungai -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box color-intake shadow rounded-lg">
-                            <div class="inner">
-                                <h3>{{ $intake_count }}</h3>
-                                <p class="font-weight-bold">Intake Sungai</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-faucet"></i></div>
-                        </div>
-                    </div>
-                    <!-- PAH / ABSAH -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box color-pah shadow rounded-lg">
-                            <div class="inner">
-                                <h3>{{ $pah_count }}</h3>
-                                <p class="font-weight-bold">PAH / ABSAH</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-oil-can"></i></div>
-                        </div>
-                    </div>
-                    <!-- Tampungan Air Baku -->
-                    <div class="col-md-6 col-12 mb-3">
-                        <div class="small-box color-tampungan shadow rounded-lg">
-                            <div class="inner">
-                                <h3>{{ $tampungan_count }}</h3>
-                                <p class="font-weight-bold">Tampungan Air Baku</p>
-                            </div>
-                            <div class="icon"><i class="fas fa-database"></i></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Distribusi & Total Card -->
-<div class="row">
-    <!-- Distribusi -->
-    <div class="col-lg-8 col-12 mb-4">
-        <div class="card shadow-lg border-0 rounded-lg">
-            <div class="card-header bg-dark text-white text-center">
-                <h5 class="mb-0">Grafik Distribusi</h5>
-            </div>
-            <div class="card-body row">
-                <div class="col-md-6 d-flex justify-content-center">
-                    <canvas id="infraDoughnut" style="max-height:250px;"></canvas>
-                </div>
-                <div class="col-md-6 d-flex justify-content-center">
-                    <canvas id="airDoughnut" style="max-height:250px;"></canvas>
-                </div>
-            </div>
-        </div>
+        @endif
     </div>
 
-    <!-- Total -->
-    <div class="col-lg-4 col-12 mb-4">
-        <div class="card shadow-lg border-0 rounded-lg text-center">
-            <div class="card-header bg-light">
-                <h5 class="mb-0">Total Data</h5>
+    {{-- ================= Laporan Bencana ================= --}}
+    @if ($bencana)
+        <h5 class="db-section">Laporan Bencana</h5>
+
+        <div class="row">
+            {{-- Tren --}}
+            <div class="col-xl-8 mb-3">
+                <div class="db-card h-100">
+                    <div class="db-card-head">
+                        <div>
+                            <h6>Laporan per hari</h6>
+                            <small>{{ $bencana['hari_tren'] }} hari terakhir, berdasarkan waktu kejadian</small>
+                        </div>
+                        <span class="db-card-figure">{{ $fmt($bencana['tren']->sum('total')) }} <small>laporan</small></span>
+                    </div>
+                    <div class="db-chart">
+                        <canvas id="chart-tren" aria-label="Grafik jumlah laporan bencana per hari" role="img"></canvas>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <h6 class="text-muted">Infrastruktur</h6>
-                <h2 class="text-primary font-weight-bold">
-                    {{ $embung_count + $bendung_count + $bendungan_count + $pengaman_pantai_count +
-                    $pengendali_sedimen_count + $pengendali_banjir_count }}
-                </h2>
-                <hr>
-                <h6 class="text-muted">Air Baku</h6>
-                <h2 class="text-success font-weight-bold">
-                    {{ $sumur_count + $mata_air_count + $intake_count + $pah_count + $tampungan_count }}
-                </h2>
+
+            {{-- Status --}}
+            <div class="col-xl-4 mb-3">
+                <div class="db-card h-100">
+                    <div class="db-card-head">
+                        <div>
+                            <h6>Status verifikasi</h6>
+                            <small>Semua laporan</small>
+                        </div>
+                    </div>
+                    @php $maxStatus = max(1, $bencana['status']->max('total')); @endphp
+                    <ul class="db-bars">
+                        @foreach ($bencana['status'] as $key => $s)
+                            <li>
+                                <a href="{{ route('bencana.admin.index', ['status' => $key]) }}">
+                                    <span class="db-bar-label"><i class="db-dot" style="background: {{ $s['warna'] }}"></i>{{ $s['label'] }}</span>
+                                    <span class="db-bar-value">{{ $fmt($s['total']) }}</span>
+                                    <span class="db-bar-track"><span style="width: {{ $s['total'] / $maxStatus * 100 }}%; background: {{ $s['warna'] }}"></span></span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <div class="db-subhead">Menunggu paling lama</div>
+                    @forelse ($bencana['menunggu'] as $l)
+                        <a href="{{ route('bencana.admin.show', $l) }}" class="db-queue">
+                            <i class="db-dot" style="background: {{ $l->warna }}"></i>
+                            <span class="db-queue-text">
+                                <b>{{ $l->jenis_bencana }} · {{ $l->lokasi }}</b>
+                                <small>{{ $l->pelapor->name ?? '-' }} · {{ $l->created_at->diffForHumans() }}</small>
+                            </span>
+                            <i class="fas fa-chevron-right db-queue-go"></i>
+                        </a>
+                    @empty
+                        <div class="db-empty db-empty--sm"><i class="fas fa-check-circle"></i> Tidak ada laporan yang menunggu.</div>
+                    @endforelse
+                </div>
             </div>
         </div>
-    </div>
+
+        <div class="row">
+            {{-- Peta --}}
+            <div class="col-xl-8 mb-3">
+                <div class="db-card db-card--flush h-100">
+                    <div class="db-card-head">
+                        <div>
+                            <h6>Sebaran laporan</h6>
+                            <small>90 hari terakhir · isi = jenis bencana, cincin = status</small>
+                        </div>
+                        <div class="db-legend">
+                            @foreach (config('bencana.status') as $s)
+                                <span><i class="db-ring" style="border-color: {{ $s['warna'] }}"></i>{{ $s['label'] }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div id="db-map" class="db-map">
+                        @if ($bencana['peta']->isEmpty())
+                            <div class="db-map-empty">Belum ada laporan dalam 90 hari terakhir.</div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            {{-- Per jenis --}}
+            <div class="col-xl-4 mb-3">
+                <div class="db-card h-100">
+                    <div class="db-card-head">
+                        <div>
+                            <h6>Per jenis bencana</h6>
+                            <small>Semua laporan</small>
+                        </div>
+                    </div>
+                    @if ($bencana['per_jenis']->isEmpty())
+                        <div class="db-empty"><i class="fas fa-inbox"></i> Belum ada laporan bencana.</div>
+                    @else
+                        @include('backend.partials.bar-list', ['items' => $bencana['per_jenis']])
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- ================= Data Aset ================= --}}
+    @if ($aset || $airBaku)
+        <h5 class="db-section">Data Aset</h5>
+        <div class="row">
+            @if ($aset)
+                <div class="col-xl-6 mb-3">
+                    <div class="db-card h-100">
+                        <div class="db-card-head">
+                            <div>
+                                <h6>Infrastruktur per jenis</h6>
+                                <small>{{ $fmt($ringkasan['infrastruktur']) }} aset</small>
+                            </div>
+                            <a href="{{ route('aset.index') }}" class="db-link">Lihat data <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        @include('backend.partials.bar-list', ['items' => $aset['per_jenis']])
+
+                        <div class="db-subhead">Kondisi</div>
+                        @include('backend.partials.segment-bar', ['items' => $aset['kondisi']])
+                    </div>
+                </div>
+            @endif
+
+            @if ($airBaku)
+                <div class="col-xl-6 mb-3">
+                    <div class="db-card h-100">
+                        <div class="db-card-head">
+                            <div>
+                                <h6>Air baku per jenis</h6>
+                                <small>{{ $fmt($ringkasan['air_baku']) }} titik</small>
+                            </div>
+                            <a href="{{ route('airbaku.index') }}" class="db-link">Lihat data <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        @include('backend.partials.bar-list', ['items' => $airBaku['per_jenis']])
+
+                        <div class="db-subhead">Status operasi</div>
+                        @include('backend.partials.segment-bar', ['items' => $airBaku['operasi']])
+                    </div>
+                </div>
+            @endif
+        </div>
+    @endif
 </div>
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@if ($bencana)
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-    // Infrastruktur Doughnut
-    new Chart(document.getElementById('infraDoughnut'), {
-        type: 'doughnut',
-        data: {
-            labels: ['Embung','Bendung','Bendungan','Pengaman Pantai','Pengendali Sedimen','Pengendali Banjir'],
-            datasets: [{
-                data: [{{ $embung_count }}, {{ $bendung_count }}, {{ $bendungan_count }},
-                       {{ $pengaman_pantai_count }}, {{ $pengendali_sedimen_count }}, {{ $pengendali_banjir_count }}],
-                backgroundColor: ['#007bff','#6c757d','#17a2b8','#6f42c1','#9c956d','#ff4fa3'],
-                borderColor: ['#007bff','#6c757d','#17a2b8','#6f42c1','#9c956d','#ff4fa3'],
-                borderWidth: 2
-            }]
-        },
-        options: {responsive: true, plugins: {legend: {position: 'bottom'}}}
-    });
-
-    // Air Baku Doughnut
-    new Chart(document.getElementById('airDoughnut'), {
-        type: 'doughnut',
-        data: {
-            labels: ['Sumur','Mata Air','Intake Sungai','PAH/ABSAH','Tampungan Air Baku'],
-            datasets: [{
-                data: [{{ $sumur_count }}, {{ $mata_air_count }}, {{ $intake_count }}, {{ $pah_count }}, {{ $tampungan_count }}],
-                backgroundColor: ['#198754','#20c997','#0dcaf0','#ffc107','#9f4951'],
-                borderColor: ['#198754','#20c997','#0dcaf0','#ffc107','#9f4951'],
-                borderWidth: 2
-            }]
-        },
-        options: {responsive: true, plugins: {legend: {position: 'bottom'}}}
-    });
+    window.DASHBOARD = {
+        tren: @json($bencana['tren']),
+        peta: @json($bencana['peta']),
+        center: @json(config('webgis.center')),
+    };
 </script>
+<script src="{{ asset('js/dashboard.js') }}?v={{ filemtime(public_path('js/dashboard.js')) }}"></script>
+@endif
 @endpush
