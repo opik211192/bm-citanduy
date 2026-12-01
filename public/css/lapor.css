@@ -188,6 +188,9 @@ button { font: inherit; cursor: pointer; }
 
 /* peta lokasi */
 .lp-map {
+    position: relative;
+    z-index: 0;
+    isolation: isolate; /* z-index internal Leaflet (kontrol zoom = 1000) tidak bisa menimpa header */
     height: 220px;
     border-radius: 12px;
     overflow: hidden;

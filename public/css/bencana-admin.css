@@ -75,7 +75,7 @@
 
 .ba-card { border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: none; overflow: hidden; }
 
-.ba-map { height: 420px; }
+.ba-map { position: relative; z-index: 0; isolation: isolate; height: 420px; }
 .ba-map--lg { height: 360px; }
 
 .ba-legend {
