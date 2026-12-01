@@ -2,68 +2,53 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
+/**
+ * Membuat permission (dari config/hak-akses.php) dan role bawaan.
+ * Aman dijalankan berulang: hanya menambah, tidak mencabut hak akses yang
+ * sudah diatur Superadmin lewat halaman Hak Akses.
+ */
 class RoleAndPermissionSeeder extends Seeder
 {
     public function run()
     {
-        $permissions = [
-            // User Management
-            'manage users',
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-            // infrastruktur
-            'view infrastruktur', 'import infrastruktur', 'upload foto infrastruktur',
+        $semua = collect(config('hak-akses.modul'))->flatMap(fn ($perms) => array_keys($perms));
 
-            // Air Baku
-            'view airbaku', 'import airbaku', 'upload foto airbaku',
-
-            // Benchmark
-            'view benchmark', 'create benchmark', 'edit benchmark', 'delete benchmark', 'import benchmark',
-        ];
-
-        foreach ($permissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission]);
+        foreach ($semua as $permission) {
+            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
 
-        // === Roles ===
-        $admin = Role::firstOrCreate(['name' => 'Admin']);
-        $admin->syncPermissions(Permission::all());
+        // Superadmin: semua permission
+        Role::firstOrCreate(['name' => User::SUPERADMIN, 'guard_name' => 'web'])
+            ->syncPermissions(Permission::all());
 
-        $infrastrukturManager = Role::firstOrCreate(['name' => 'Infrastruktur Manager']);
-        $infrastrukturManager->syncPermissions(['view infrastruktur', 'import infrastruktur', 'upload foto infrastruktur']);
-
-        $infrastrukturViewer = Role::firstOrCreate(['name' => 'Infrastruktur Viewer']);
-        $infrastrukturViewer->syncPermissions(['view infrastruktur']);
-
-        $airbakuManager = Role::firstOrCreate(['name' => 'Air Baku Manager']);
-        $airbakuManager->syncPermissions(['view airbaku', 'import airbaku', 'upload foto airbaku']);
-
-        $airbakuViewer = Role::firstOrCreate(['name' => 'Air Baku Viewer']);
-        $airbakuViewer->syncPermissions(['view airbaku']);
-
-        $benchmarkManager = Role::firstOrCreate(['name' => 'Benchmark Manager']);
-        $benchmarkManager->syncPermissions(['view benchmark', 'create benchmark', 'edit benchmark', 'delete benchmark']);
-
-        $benchmarkWriter = Role::firstOrCreate(['name' => 'Benchmark writer']);
-        $benchmarkWriter->syncPermissions(['view benchmark', 'create benchmark', 'edit benchmark']);
-
-        // === Assign ke user admin ===
-        $userAdmin = \App\Models\User::where('email', 'admin@gmail.com')->first();
-        if ($userAdmin) {
-            $userAdmin->syncRoles(['Admin']);
+        // Role lain: tambahkan hak akses bawaan
+        foreach (config('hak-akses.default_role') as $roleName => $aturan) {
+            $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+            $role->givePermissionTo($this->pilihPermission($aturan, $semua));
         }
 
-        $user1 = \App\Models\User::where('email', 'user1@gmail.com')->first();
-        if ($user1) {
-            $user1->syncRoles(['Infrastruktur Manager']);
-        }
+        // akun admin bawaan tetap ber-role Admin
+        User::where('email', 'admin@gmail.com')->first()?->assignRole('Admin');
 
-        $user2 = \App\Models\User::where('email', 'user2@gmail.com')->first();
-        if ($user2) {
-            $user2->syncRoles(['Air Baku Manager']);
-        }
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+
+    /** ['*', '!manage roles'] -> semua permission kecuali manage roles */
+    private function pilihPermission(array $aturan, $semua): array
+    {
+        $kecuali = collect($aturan)->filter(fn ($a) => str_starts_with($a, '!'))->map(fn ($a) => substr($a, 1));
+        $pilih = in_array('*', $aturan, true)
+            ? $semua
+            : collect($aturan)->reject(fn ($a) => $a === '*' || str_starts_with($a, '!'));
+
+        return $pilih->diff($kecuali)->values()->all();
     }
 }

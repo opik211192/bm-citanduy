@@ -106,6 +106,7 @@
                             </li>
 
                             <!-- Dashboard -->
+                            @can('view dashboard')
                             <li class="nav-item">
                                 <a href="{{ route('dashboard') }}"
                                     class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -113,24 +114,21 @@
                                     <p>Dashboard</p>
                                 </a>
                             </li>
-
-                            @php $user = Auth::user(); @endphp
+                            @endcan
 
                             <!-- Infrastruktur -->
-                            @if($user->hasRole('Admin') || $user->hasRole('Infrastruktur Manager') ||
-                            $user->hasRole('Infrastruktur
-                            Viewer'))
+                            @can('view infrastruktur')
                             <li class="nav-item">
                                 <a href="{{ route('aset.index') }}"
-                                    class="nav-link {{ request()->routeIs('infrastruktur.*') ? 'active' : '' }}">
+                                    class="nav-link {{ request()->routeIs('aset.*') ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-building"></i>
                                     <p>Infrastruktur</p>
                                 </a>
                             </li>
-                            @endif
+                            @endcan
 
                             <!-- Air Baku -->
-                            @if($user->hasRole('Admin') || $user->hasRole('Air Baku Manager'))
+                            @can('view airbaku')
                             <li class="nav-item">
                                 <a href="{{ route('airbaku.index') }}"
                                     class="nav-link {{ request()->routeIs('airbaku.*') ? 'active' : '' }}">
@@ -138,10 +136,10 @@
                                     <p>Air Baku (SIATAB)</p>
                                 </a>
                             </li>
-                            @endif
+                            @endcan
 
                             <!-- Data DAS -->
-                            @if($user->hasRole('Admin') || $user->hasRole('Data Das Manager'))
+                            @can('manage das')
                             <li class="nav-item">
                                 <a href="{{ route('batas-das.index') }}"
                                     class="nav-link {{ request()->routeIs('batas-das.*') ? 'active' : '' }}">
@@ -149,10 +147,10 @@
                                     <p>Data Das</p>
                                 </a>
                             </li>
-                            @endif
+                            @endcan
 
-                            <!-- ✅ BENCHMARK (FIXED) -->
-                            @if($user->hasRole('Admin') || $user->hasRole('Benchmark Manager'))
+                            <!-- Benchmark -->
+                            @can('view benchmark')
                             <li class="nav-item">
                                 <a href="{{ route('bm.index') }}"
                                     class="nav-link {{ request()->routeIs('bm.*') ? 'active' : '' }}">
@@ -160,13 +158,13 @@
                                     <p>Benchmark</p>
                                 </a>
                             </li>
-                            @endif
-                            <!-- ✅ MANAJEMEN USER (DIGABUNG, BUKAN UL BARU) -->
-                            @if($user->hasRole('Admin'))
-                            <li
-                                class="nav-item {{ request()->is('users*') || request()->is('roles*') ? 'menu-open' : '' }}">
-                                <a href="#"
-                                    class="nav-link {{ request()->is('users*') || request()->is('roles*') ? 'active' : '' }}">
+                            @endcan
+
+                            <!-- Manajemen User -->
+                            @canany(['manage users', 'manage roles'])
+                            @php $menuUserAktif = request()->is('users*') || request()->is('roles*') || request()->is('hak-akses*'); @endphp
+                            <li class="nav-item {{ $menuUserAktif ? 'menu-open' : '' }}">
+                                <a href="#" class="nav-link {{ $menuUserAktif ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-users-cog"></i>
                                     <p>
                                         Manajemen User
@@ -175,11 +173,22 @@
                                 </a>
 
                                 <ul class="nav nav-treeview">
+                                    @can('manage users')
                                     <li class="nav-item">
                                         <a href="{{ route('users.index') }}"
                                             class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
                                             <i class="fas fa-user nav-icon"></i>
                                             <p>Data User</p>
+                                        </a>
+                                    </li>
+                                    @endcan
+
+                                    @can('manage roles')
+                                    <li class="nav-item">
+                                        <a href="{{ route('hak-akses.index') }}"
+                                            class="nav-link {{ request()->routeIs('hak-akses.*') ? 'active' : '' }}">
+                                            <i class="fas fa-key nav-icon"></i>
+                                            <p>Hak Akses</p>
                                         </a>
                                     </li>
 
@@ -190,9 +199,10 @@
                                             <p>Role & Permission</p>
                                         </a>
                                     </li>
+                                    @endcan
                                 </ul>
                             </li>
-                            @endif
+                            @endcanany
 
                         </ul>
                     </nav>

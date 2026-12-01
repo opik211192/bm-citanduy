@@ -20,7 +20,9 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
         'email',
+        'unit_id',
         'password',
     ];
 
@@ -42,4 +44,17 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    /** Unit kerja user (lihat tabel units). */
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class);
+    }
+
+    public function isSuperadmin(): bool
+    {
+        return $this->hasRole(self::SUPERADMIN);
+    }
+
+    public const SUPERADMIN = 'Superadmin';
 }

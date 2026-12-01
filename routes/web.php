@@ -8,6 +8,7 @@ use App\Http\Controllers\BmController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DependantDropdownController;
 use App\Http\Controllers\GeojsonController;
+use App\Http\Controllers\HakAksesController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KonsultanController;
 use App\Http\Controllers\RoleandPermissionController;
@@ -53,45 +54,45 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     // Route publik untuk scan QR/NFC (tanpa login)
     Route::get('/bm/scan/{kode_bm}', [BmController::class, 'showPublic'])->name('bm.scan');
     
-    Route::prefix('bm')->middleware(['auth', 'role:Admin|Benchmark Manager'])->group(function () {
-        Route::get('/data', [BmController::class, 'index'])->name('bm.index');
-        Route::post('/preview', [BmController::class, 'preview'])->name('bm.preview');
-        Route::post('/import', [BmController::class, 'import'])->name('bm.import');
-        Route::put('/update/{id}', [BmController::class, 'update'])->name('bm.update');
-        Route::get('/show/{id}', [BmController::class, 'show'])->name('bm.show');
+    Route::prefix('bm')->middleware(['auth'])->group(function () {
+        Route::get('/data', [BmController::class, 'index'])->middleware('permission:view benchmark')->name('bm.index');
+        Route::post('/preview', [BmController::class, 'preview'])->middleware('permission:import benchmark')->name('bm.preview');
+        Route::post('/import', [BmController::class, 'import'])->middleware('permission:import benchmark')->name('bm.import');
+        Route::put('/update/{id}', [BmController::class, 'update'])->middleware('permission:edit benchmark')->name('bm.update');
+        Route::get('/show/{id}', [BmController::class, 'show'])->middleware('permission:view benchmark')->name('bm.show');
 
         // Photos
-        Route::get('/{id}/photos', [BmController::class, 'getPhotos'])->name('bm.photos');
-        Route::post('/photos', [BmController::class, 'photosStore'])->name('bm.photos.store');
-        Route::delete('/photos/{id}', [BmController::class, 'photosDestroy'])->name('bm.photos.destroy');
+        Route::get('/{id}/photos', [BmController::class, 'getPhotos'])->middleware('permission:view benchmark')->name('bm.photos');
+        Route::post('/photos', [BmController::class, 'photosStore'])->middleware('permission:edit benchmark')->name('bm.photos.store');
+        Route::delete('/photos/{id}', [BmController::class, 'photosDestroy'])->middleware('permission:edit benchmark')->name('bm.photos.destroy');
 
         // QR Code
-        Route::get('/qr/{id}', [BmController::class, 'qrCode'])->name('bm.qr');
-        Route::get('/qr-all', [BmController::class, 'qrCodeAll'])->name('bm.qr.all');
+        Route::get('/qr/{id}', [BmController::class, 'qrCode'])->middleware('permission:view benchmark')->name('bm.qr');
+        Route::get('/qr-all', [BmController::class, 'qrCodeAll'])->middleware('permission:view benchmark')->name('bm.qr.all');
     });
 
 
 
-Route::prefix('benchmark')->middleware(['auth', 'role:Admin|Benchmark Manager'])->group(function () {
-    Route::get('/data', [BenchmarkController::class, 'index'])->name('benchmark.index');
-    Route::get('/create', [BenchmarkController::class, 'create'])->name('benchmark.create');
-    Route::post('/create', [BenchmarkController::class, 'store'])->name('benchmark.store');
-    Route::get('/show/{benchmark}', [BenchmarkController::class, 'show'])->name('benchmark.show');
-    Route::get('/edit/{benchmark}', [BenchmarkController::class, 'edit'])->name('benchmark.edit');
-    Route::put('/edit/{benchmark}', [BenchmarkController::class, 'update'])->name('benchmark.update');
-    Route::delete('/delete/{benchmark}', [BenchmarkController::class, 'destroy'])->name('benchmark.destroy');
+Route::prefix('benchmark')->middleware(['auth'])->group(function () {
+    Route::get('/data', [BenchmarkController::class, 'index'])->middleware('permission:view benchmark')->name('benchmark.index');
+    Route::get('/create', [BenchmarkController::class, 'create'])->middleware('permission:create benchmark')->name('benchmark.create');
+    Route::post('/create', [BenchmarkController::class, 'store'])->middleware('permission:create benchmark')->name('benchmark.store');
+    Route::get('/show/{benchmark}', [BenchmarkController::class, 'show'])->middleware('permission:view benchmark')->name('benchmark.show');
+    Route::get('/edit/{benchmark}', [BenchmarkController::class, 'edit'])->middleware('permission:edit benchmark')->name('benchmark.edit');
+    Route::put('/edit/{benchmark}', [BenchmarkController::class, 'update'])->middleware('permission:edit benchmark')->name('benchmark.update');
+    Route::delete('/delete/{benchmark}', [BenchmarkController::class, 'destroy'])->middleware('permission:delete benchmark')->name('benchmark.destroy');
 
     Route::get('/data/konsultan', [KonsultanController::class, 'index'])
-        ->name('benchmark.data.konsultan');
+        ->middleware('permission:view benchmark')->name('benchmark.data.konsultan');
 
     Route::post('/data/konsultan/store', [KonsultanController::class, 'store'])
-        ->name('benchmark.data.konsultan.store');
+        ->middleware('permission:create benchmark')->name('benchmark.data.konsultan.store');
 
     Route::get('/data/konsultan/{id}', [KonsultanController::class, 'show'])
-        ->name('benchmark.data.konsultan.show');
+        ->middleware('permission:view benchmark')->name('benchmark.data.konsultan.show');
 
     Route::delete('/data/konsultan/{id}', [KonsultanController::class, 'destroy'])
-        ->name('benchmark.data.konsultan.destroy');
+        ->middleware('permission:delete benchmark')->name('benchmark.data.konsultan.destroy');
 });
 
 // Route untuk aset (Infrastruktur)
@@ -125,24 +126,30 @@ Route::prefix('infrastruktur')->middleware(['auth'])->group(function () {
 
 
 //Route untuk air baku
-Route::prefix('airbaku')->middleware(['auth', 'role:Admin|Air Baku Manager'])->group(function () {
-    Route::get('/', [AirBakuController::class, 'index'])->name('airbaku.index');
-    Route::post('/import', [AirBakuController::class, 'import'])->name('airbaku.import');
+Route::prefix('airbaku')->middleware(['auth'])->group(function () {
+    Route::get('/', [AirBakuController::class, 'index'])->middleware('permission:view airbaku')->name('airbaku.index');
+    Route::post('/import', [AirBakuController::class, 'import'])->middleware('permission:import airbaku')->name('airbaku.import');
 
     // Photos
-    Route::get('/{kode_integrasi}/photos', [AirBakuController::class, 'getPhotos'])->name('airbaku.photos');
-    Route::post('/photos', [AirBakuController::class, 'photos_store'])->name('airbaku.photos.store');
-    Route::delete('/photos/{id}', [AirBakuController::class, 'photos_destroy'])->name('airbaku.photos.destroy');
+    Route::get('/{kode_integrasi}/photos', [AirBakuController::class, 'getPhotos'])->middleware('permission:view airbaku')->name('airbaku.photos');
+    Route::post('/photos', [AirBakuController::class, 'photos_store'])->middleware('permission:upload foto airbaku')->name('airbaku.photos.store');
+    Route::delete('/photos/{id}', [AirBakuController::class, 'photos_destroy'])->middleware('permission:upload foto airbaku')->name('airbaku.photos.destroy');
 
     // Print
 });
 
-// Route untuk manajemen user (hanya Admin)
-Route::middleware(['auth', 'role:Admin'])->group(function () {
-    Route::resource('users', UserController::class);
+// Route untuk manajemen user
+Route::middleware(['auth', 'permission:manage users'])->group(function () {
+    Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
 });
 
-Route::prefix('roles')->middleware(['auth', 'role:Admin'])->group(function(){
+// Hak akses: matriks role x permission (diatur Superadmin)
+Route::middleware(['auth', 'permission:manage roles'])->group(function () {
+    Route::get('/hak-akses', [HakAksesController::class, 'index'])->name('hak-akses.index');
+    Route::post('/hak-akses/toggle', [HakAksesController::class, 'toggle'])->name('hak-akses.toggle');
+});
+
+Route::prefix('roles')->middleware(['auth', 'permission:manage roles'])->group(function(){
     //roles
     Route::get('/', [RoleandPermissionController::class, 'index'])->name('roles.index');
     Route::post('/', [RoleandPermissionController::class, 'store'])->name('roles.store');
@@ -165,7 +172,7 @@ Route::prefix('roles')->middleware(['auth', 'role:Admin'])->group(function(){
 
 });
 
-Route::prefix('das')->middleware(['auth', 'role:Admin'])->group(function () {
+Route::prefix('das')->middleware(['auth', 'permission:manage das'])->group(function () {
 
     Route::get('/batas-das', [GeojsonController::class, 'index'])->name('batas-das.index');
     Route::post('/batas-das/create', [GeojsonController::class, 'store'])->name('batas-das.store');
@@ -185,5 +192,5 @@ Route::get('/villages', [DependantDropdownController::class, 'villages'])->name(
 
 //log-viewers
 Route::get('log-viewers', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index'])
-        ->middleware(['auth, role:Admin'])
+        ->middleware(['auth', 'permission:view log'])
         ->name('log-viewers');

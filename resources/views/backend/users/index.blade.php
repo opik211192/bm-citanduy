@@ -58,9 +58,18 @@
                     </div>
                 </div>
 
-                <!-- Baris Role -->
-                <div class="row mb-3">
-                    <div class="col-md-12">
+                <!-- Baris Unit & Role -->
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <label for="unit-select" class="form-label">Unit</label>
+                        <select name="unit_id" id="unit-select" class="form-control">
+                            <option value="">— Tanpa unit —</option>
+                            @foreach($units as $unit)
+                            <option value="{{ $unit->id }}" data-level="{{ $unit->level }}">{{ $unit->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-6">
                         <label for="role-select" class="form-label">Role</label>
                         <select name="role[]" id="role-select" class="form-control" multiple required>
                             @foreach($roles as $role)
@@ -91,22 +100,27 @@
                         <th>Nama</th>
                         <th>Username</th>
                         <th>Email</th>
+                        <th>Unit</th>
                         <th>Role</th>
                         <th width="150">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($users as $user)
-                    <tr data-id="{{ $user->id }}">
+                    @php $locked = $user->isSuperadmin() && !auth()->user()->isSuperadmin(); @endphp
+                    <tr data-id="{{ $user->id }}" data-unit-id="{{ $user->unit_id }}">
                         <td>{{ $user->name }}</td>
                         <td>{{ $user->username }}</td>
                         <td>{{ $user->email }}</td>
+                        <td>{{ $user->unit->nama ?? '-' }}</td>
                         <td>{{ $user->roles->pluck('name')->implode(', ') }}</td>
                         <td>
+                            @unless($locked)
                             <a href="#" class="btn btn-sm btn-outline-dark btn-edit" title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
-                            @if(!$user->hasRole('Admin'))
+                            @endunless
+                            @if(!$user->hasAnyRole(['Admin', 'Superadmin']) && !$user->is(auth()->user()))
                             <button class="btn btn-sm btn-outline-danger btn-delete" title="Hapus">
                                 <i class="fas fa-trash-alt"></i>
                             </button>
@@ -130,6 +144,15 @@
     $('#role-select').select2({
         placeholder: "Pilih role",
         width: '100%'
+    });
+    // unit bertingkat: beri indentasi sesuai level
+    $('#unit-select').select2({
+        width: '100%',
+        templateResult: function (opt) {
+            if (!opt.element) return opt.text;
+            const level = Number($(opt.element).data('level') || 0);
+            return $('<span>').css({ paddingLeft: (level * 16) + 'px', fontWeight: level === 0 ? 600 : 400 }).text(opt.text);
+        }
     });
     let isEdit = false;
 
@@ -160,15 +183,18 @@
                     tr.find('td:eq(0)').text(res.data.name);
                     tr.find('td:eq(1)').text(res.data.username);
                     tr.find('td:eq(2)').text(res.data.email);
-                    tr.find('td:eq(3)').text(res.data.role);
+                    tr.find('td:eq(3)').text(res.data.unit);
+                    tr.find('td:eq(4)').text(res.data.role);
+                    tr.attr('data-unit-id', res.data.unit_id || '').data('unit-id', res.data.unit_id || '');
                 }else{
                     // Tambah row baru
                     $('#user-table tbody').append(`
-                        <tr data-id="${res.data.id}">
-                            <td>${res.data.name}</td>
-                            <td>${res.data.username}</td>
-                            <td>${res.data.email}</td>
-                            <td>${res.data.role}</td>
+                        <tr data-id="${res.data.id}" data-unit-id="${res.data.unit_id || ''}">
+                            <td>${$('<div>').text(res.data.name).html()}</td>
+                            <td>${$('<div>').text(res.data.username).html()}</td>
+                            <td>${$('<div>').text(res.data.email).html()}</td>
+                            <td>${$('<div>').text(res.data.unit).html()}</td>
+                            <td>${$('<div>').text(res.data.role).html()}</td>
                             <td>
                                 <a href="#" class="btn btn-sm btn-warning btn-edit" title="Edit">
                                     <i class="fas fa-edit"></i>
@@ -184,14 +210,19 @@
                 // Reset form ke mode tambah
                 $('#form-user')[0].reset();
                 $('#role-select').val(null).trigger('change');
+                $('#unit-select').val('').trigger('change');
                 $('#user-id').val('');
                 isEdit = false;
                 $('#btn-submit').text('Tambah').removeClass('btn-warning').addClass('btn-primary');
             },
             error: function(xhr){
-                let errors = xhr.responseJSON.errors;
+                let res = xhr.responseJSON || {};
                 let msg = '';
-                $.each(errors, function(k, v){ msg += v[0]+'<br>'; });
+                if (res.errors) {
+                    $.each(res.errors, function(k, v){ msg += v[0]+'<br>'; });
+                } else {
+                    msg = res.message || 'Terjadi kesalahan.';
+                }
                 $('#alert-area').html('<div class="alert alert-danger">'+msg+'</div>');
             }
         });
@@ -205,12 +236,13 @@
         let name = tr.find('td:eq(0)').text();
         let username = tr.find('td:eq(1)').text();
         let email = tr.find('td:eq(2)').text();
-        let roles = tr.find('td:eq(3)').text().split(',').map(r => r.trim());
+        let roles = tr.find('td:eq(4)').text().split(',').map(r => r.trim());
 
         $('input[name="name"]').val(name);
         $('input[name="username"]').val(username);
         $('input[name="email"]').val(email);
-       $('select[name="role[]"]').val(roles).trigger('change');
+        $('select[name="role[]"]').val(roles).trigger('change');
+        $('#unit-select').val(tr.data('unit-id') || '').trigger('change');
 
         $('#user-id').val(id);
         isEdit = true;
@@ -233,6 +265,10 @@
                 $('#alert-area').html('<div id="alert-success" class="alert alert-success">'+res.message+'</div>');
                 setTimeout(() => { $("#alert-success").fadeOut(500, () => $(this).remove()); }, 3000);
                 tr.fadeOut(500, function(){ $(this).remove(); });
+            },
+            error: function(xhr){
+                let msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghapus user.';
+                $('#alert-area').html('<div class="alert alert-danger">'+msg+'</div>');
             }
         });
     });

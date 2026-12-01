@@ -25,6 +25,9 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        // Superadmin boleh melakukan semuanya (semua @can / middleware permission lolos)
+        Gate::before(function ($user, $ability) {
+            return $user->hasRole(\App\Models\User::SUPERADMIN) ? true : null;
+        });
     }
 }

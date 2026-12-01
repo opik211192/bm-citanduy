@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
@@ -39,6 +40,7 @@ class RoleandPermissionController extends Controller
     public function update(Request $request, $id)
     {
         $role = Role::findOrFail($id);
+        $this->lindungiSuperadmin($role);
 
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|unique:roles,name,'.$role->id,
@@ -57,6 +59,7 @@ class RoleandPermissionController extends Controller
     public function destroy($id)
     {
         $role = Role::findOrFail($id);
+        $this->lindungiSuperadmin($role);
         $role->delete();
 
         return response()->json(['message' => 'Role berhasil dihapus']);
@@ -121,6 +124,7 @@ class RoleandPermissionController extends Controller
         ]);
 
         $role = Role::findOrFail($request->role_id);
+        $this->lindungiSuperadmin($role);
 
         // Ambil nama permission hanya yang guard = web
         $permissions = Permission::whereIn('id', $request->permissions ?? [])
@@ -152,6 +156,7 @@ class RoleandPermissionController extends Controller
     public function revokeAll($id)
     {
         $role = Role::findOrFail($id);
+        $this->lindungiSuperadmin($role);
 
         // Lepas semua permission
         $role->permissions()->detach();
@@ -175,5 +180,11 @@ class RoleandPermissionController extends Controller
     {
         $permissions = Permission::all();
         return response()->json(['permissions' => $permissions]);
+    }
+
+    /** Role Superadmin tidak boleh diubah, dihapus, atau dicabut hak aksesnya. */
+    private function lindungiSuperadmin(Role $role): void
+    {
+        abort_if($role->name === User::SUPERADMIN, 422, 'Role Superadmin tidak bisa diubah atau dihapus.');
     }
 }

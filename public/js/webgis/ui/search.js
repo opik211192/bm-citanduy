@@ -3,8 +3,23 @@
 // - Ketik nama -> cari di layer yang sedang aktif
 import { map } from "../core/map.js";
 import { pulseMarker } from "../core/markers.js";
-import { search } from "../core/registry.js";
+import { nearby, search } from "../core/registry.js";
 import { esc, parseLatLng } from "../core/utils.js";
+
+function resultItem(r, i, meta = "") {
+    return `
+        <button type="button" class="sr-item" data-index="${i}">
+            <span class="sr-dot" style="background:${esc(r.color)}"></span>
+            <span class="sr-text"><b>${esc(r.name)}</b><small>${esc(r.subtitle)}</small></span>
+            ${meta ? `<span class="sr-meta">${esc(meta)}</span>` : ""}
+        </button>`;
+}
+
+function distanceLabel(distance) {
+    if (distance === null || distance === undefined) return "di dalam wilayah";
+    if (distance < 1) return "tepat";
+    return distance < 1000 ? `${Math.round(distance)} m` : `${(distance / 1000).toFixed(1)} km`;
+}
 
 export function initSearch() {
     const input = document.getElementById("search-input");
@@ -26,24 +41,25 @@ export function initSearch() {
 
         const coord = parseLatLng(q);
         if (coord) {
-            items = [{ kind: "coord", coord }];
-            box.innerHTML = `
-                <button type="button" class="sr-item" data-index="0">
+            // koordinat: tampilkan dulu data (yang aktif) di titik/sekitar koordinat itu,
+            // baru opsi "pergi ke koordinat"
+            const found = nearby(coord, 1000, 6).map((r) => ({ kind: "feature", ...r }));
+            items = [...found, { kind: "coord", coord }];
+            const coordText = `${coord[0].toFixed(6)}, ${coord[1].toFixed(6)}`;
+            box.innerHTML =
+                (found.length
+                    ? `<div class="sr-section">Data di lokasi ini</div>`
+                    : `<div class="sr-section">Tidak ada data aktif di sekitar koordinat ini</div>`) +
+                found.map((r, i) => resultItem(r, i, distanceLabel(r.distance))).join("") +
+                `<div class="sr-section">Koordinat</div>
+                <button type="button" class="sr-item" data-index="${items.length - 1}">
                     <span class="sr-dot sr-dot--accent"></span>
-                    <span class="sr-text"><b>Pergi ke koordinat</b><small>${coord[0].toFixed(6)}, ${coord[1].toFixed(6)}</small></span>
+                    <span class="sr-text"><b>${coordText}</b><small>Pergi ke koordinat</small></span>
                 </button>`;
         } else {
             items = search(q, 8).map((r) => ({ kind: "feature", ...r }));
             box.innerHTML = items.length
-                ? items
-                      .map(
-                          (r, i) => `
-                <button type="button" class="sr-item" data-index="${i}">
-                    <span class="sr-dot" style="background:${esc(r.color)}"></span>
-                    <span class="sr-text"><b>${esc(r.name)}</b><small>${esc(r.subtitle)}</small></span>
-                </button>`,
-                      )
-                      .join("")
+                ? items.map((r, i) => resultItem(r, i)).join("")
                 : `<div class="sr-empty">Tidak ditemukan di layer yang aktif.<br><small>Nyalakan layer di panel kiri, atau ketik koordinat: <code>-7.35, 108.53</code></small></div>`;
         }
         activeIndex = -1;
@@ -56,11 +72,14 @@ export function initSearch() {
 
         if (item.kind === "coord") {
             const [lat, lng] = item.coord;
+            const here = nearby(item.coord, 30, 1)[0]; // ada data tepat di titik ini?
+            const title = here ? here.name : "Koordinat";
+            const sub = here ? `${here.subtitle} · ${lat.toFixed(6)}, ${lng.toFixed(6)}` : `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
             if (coordMarker) map.removeLayer(coordMarker);
             coordMarker = pulseMarker([lat, lng], "danger")
                 .addTo(map)
                 .bindPopup(
-                    `<div class="gp"><div class="gp-head"><span class="gp-dot" style="background:#ef4444"></span><div><div class="gp-title">Koordinat</div><div class="gp-sub">${lat.toFixed(6)}, ${lng.toFixed(6)}</div></div></div></div>`,
+                    `<div class="gp"><div class="gp-head"><span class="gp-dot" style="background:#ef4444"></span><div><div class="gp-title">${esc(title)}</div><div class="gp-sub">${esc(sub)}</div></div></div></div>`,
                     { className: "gis-popup" },
                 );
             map.flyTo([lat, lng], 16, { duration: 0.8 });

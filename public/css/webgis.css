@@ -1115,3 +1115,26 @@ body.detail-open .gis-detail { margin-right: 0; }
 @media (max-width: 480px) {
     .tb-brand-text { display: none; }
 }
+
+/* ------------------------------------------------------------- hasil pencarian koordinat */
+.sr-section {
+    padding: 8px 10px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.sr-section:not(:first-child) {
+    margin-top: 4px;
+    border-top: 1px solid var(--line-2);
+}
+
+.sr-meta {
+    margin-left: auto;
+    padding-left: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+}
