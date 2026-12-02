@@ -3,15 +3,16 @@
 namespace App\Notifications;
 
 use App\Models\LaporanBencana;
+use App\Notifications\Channels\WhatsAppChannel;
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 /**
- * Dikirim ke admin/verifikator saat ada laporan bencana baru.
- *
- * Saat ini hanya notifikasi di aplikasi (channel "database").
- * Nanti untuk WhatsApp: buat channel baru (mis. App\Notifications\Channels\WhatsAppChannel),
- * tambahkan ke via(), lalu isi toWhatsApp() memakai pesan dari pesan().
+ * Laporan bencana baru masuk.
+ * - ke user verifikator  : notifikasi di aplikasi (lonceng)
+ * - ke grup WhatsApp     : Notification::route('whatsapp', 'grup')->notify(...)
  */
 class LaporanBencanaBaru extends Notification
 {
@@ -23,7 +24,7 @@ class LaporanBencanaBaru extends Notification
 
     public function via($notifiable): array
     {
-        return ['database'];
+        return $notifiable instanceof AnonymousNotifiable ? [WhatsAppChannel::class] : ['database'];
     }
 
     public function toArray($notifiable): array
@@ -38,7 +39,35 @@ class LaporanBencanaBaru extends Notification
         ];
     }
 
-    /** Teks singkat (dipakai juga nanti untuk WhatsApp). */
+    /** Pesan WhatsApp ke grup. */
+    public function toWhatsApp($notifiable): array
+    {
+        $l = $this->laporan;
+        $lokasiGps = $l->sumber_lokasi === 'gps'
+            ? 'GPS' . ($l->akurasi ? ' ±' . round($l->akurasi) . ' m' : '')
+            : 'dipilih manual';
+
+        $baris = [
+            '🚨 *LAPORAN BENCANA BARU*',
+            '',
+            "*{$l->jenis_bencana}* — {$l->lokasi}",
+            "🕒 {$l->waktu_kejadian->format('d/m/Y H:i')} WIB",
+            '📍 ' . number_format($l->lat, 6) . ', ' . number_format($l->lng, 6) . " ({$lokasiGps})",
+            '👤 Pelapor: ' . ($l->pelapor->name ?? '-'),
+        ];
+        if ($l->keterangan) {
+            $baris[] = '📝 ' . Str::limit($l->keterangan, 300);
+        }
+        $baris[] = '';
+        $baris[] = "Peta: https://www.google.com/maps?q={$l->lat},{$l->lng}";
+        $baris[] = 'Verifikasi: ' . route('bencana.admin.show', $l);
+        $baris[] = '';
+        $baris[] = "_{$l->kode} · menunggu verifikasi admin_";
+
+        return ['grup' => true, 'pesan' => implode("\n", $baris)];
+    }
+
+    /** Teks singkat untuk lonceng notifikasi. */
     public function pesan(): string
     {
         $l = $this->laporan;

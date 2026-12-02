@@ -117,6 +117,25 @@ php artisan db:seed --class=UnitSeeder --force                # 46 unit struktur
 php artisan db:seed --class=SuperadminSeeder --force          # akun superadmin
 ```
 
+### 3.5b Notifikasi WhatsApp (WatZap)
+
+Tambahkan ke `.env` server (nilainya ada di akun WatZap → *Manage Numbers*):
+
+```env
+WATZAP_ENABLED=true
+WATZAP_API_KEY=isi_api_key_watzap
+WATZAP_NUMBER_KEY=jxbOijYoYjr88s99            # nomor pengirim "SIGI" (0896-7713-3744)
+WATZAP_GROUP_ID=120363416368495811@g.us       # grup WhatsApp "SIGI Citanduy"
+```
+
+- Pastikan **`APP_URL`** di `.env` server berisi alamat asli (mis. `https://sigi.domain.go.id`).
+  Link "Verifikasi" dan "Riwayat laporan" di pesan WhatsApp dibuat dari `APP_URL`.
+- Yang dikirim:
+  - laporan baru → grup;
+  - laporan diverifikasi/ditolak → grup + No. HP pelapor (kalau diisi di Data User).
+- Kalau WatZap error / tidak bisa dihubungi, laporan tetap tersimpan; kegagalan hanya dicatat di `storage/logs/laravel.log` (cari "WatZap").
+- Untuk mematikan sementara: `WATZAP_ENABLED=false` lalu `php artisan config:clear`.
+
 ### 3.6 Bersihkan cache & izin folder
 
 ```bash

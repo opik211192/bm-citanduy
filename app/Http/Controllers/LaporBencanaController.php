@@ -65,7 +65,11 @@ class LaporBencanaController extends Controller
             ->merge(User::role(User::SUPERADMIN)->get())
             ->unique('id')
             ->reject(fn ($u) => $u->id === auth()->id());
-        Notification::send($penerima, new LaporanBencanaBaru($laporan->load('pelapor')));
+        $notif = new LaporanBencanaBaru($laporan->load('pelapor'));
+        Notification::send($penerima, $notif);
+
+        // WhatsApp ke grup dikirim setelah respons terkirim, supaya HP petugas tidak menunggu
+        dispatch(fn () => Notification::route('whatsapp', 'grup')->notify($notif))->afterResponse();
 
         return response()->json([
             'message' => 'Laporan terkirim dan menunggu verifikasi admin.',

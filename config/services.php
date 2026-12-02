@@ -30,4 +30,14 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // WhatsApp via WatZap (https://api-docs.watzap.id, channel "WA Unofficial")
+    'watzap' => [
+        'enabled'    => env('WATZAP_ENABLED', true),
+        'base_url'   => env('WATZAP_BASE_URL', 'https://api.watzap.id/v1'),
+        'api_key'    => env('WATZAP_API_KEY'),
+        'number_key' => env('WATZAP_NUMBER_KEY'),   // nomor pengirim (Number Key di menu Manage Numbers)
+        'group_id'   => env('WATZAP_GROUP_ID'),     // grup penerima notifikasi laporan baru (...@g.us)
+        'timeout'    => env('WATZAP_TIMEOUT', 15),
+    ],
+
 ];

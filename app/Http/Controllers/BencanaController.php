@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\LaporanBencana;
 use App\Notifications\LaporanBencanaDiverifikasi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -105,7 +106,13 @@ class BencanaController extends Controller
             'diverifikasi_pada'  => now(),
         ]);
 
-        $laporan->pelapor?->notify(new LaporanBencanaDiverifikasi($laporan));
+        // notifikasi (aplikasi + WhatsApp pelapor + WhatsApp grup) dikirim setelah respons,
+        // supaya halaman admin tidak menunggu server WhatsApp
+        $notif = new LaporanBencanaDiverifikasi($laporan->load('verifikator', 'pelapor'));
+        dispatch(function () use ($laporan, $notif) {
+            $laporan->pelapor?->notify($notif);
+            Notification::route('whatsapp', 'grup')->notify($notif);
+        })->afterResponse();
 
         return redirect()->route('bencana.admin.show', $laporan)->with('success',
             $laporan->status === LaporanBencana::TERVERIFIKASI
