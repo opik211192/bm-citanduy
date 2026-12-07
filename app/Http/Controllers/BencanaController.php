@@ -68,7 +68,9 @@ class BencanaController extends Controller
             ->where('data->laporan_id', $laporan->id)->get()->markAsRead();
 
         // laporan lain di sekitar (radius ~5 km) untuk konteks di peta
+        // hanya laporan dengan jenis bencana yang sama (mis. Banjir -> Banjir lain di sekitar)
         $sekitar = LaporanBencana::where('id', '!=', $laporan->id)
+            ->where('jenis_bencana', $laporan->jenis_bencana)
             ->whereBetween('lat', [$laporan->lat - 0.045, $laporan->lat + 0.045])
             ->whereBetween('lng', [$laporan->lng - 0.045, $laporan->lng + 0.045])
             ->latest('waktu_kejadian')->limit(30)

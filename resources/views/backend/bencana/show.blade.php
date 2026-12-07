@@ -81,7 +81,7 @@
                 </div>
                 <div id="ba-map" class="ba-map ba-map--lg"></div>
                 @if ($sekitar->isNotEmpty())
-                    <div class="ba-legend"><span><i style="border-color:#94a3b8"></i>{{ $sekitar->count() }} laporan lain di sekitar (±5 km)</span></div>
+                    <div class="ba-legend"><span><i style="border-color:#94a3b8"></i>{{ $sekitar->count() }} laporan {{ $laporan->jenis_bencana }} lain di sekitar (±5 km)</span></div>
                 @endif
             </div>
 
