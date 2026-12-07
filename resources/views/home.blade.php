@@ -22,10 +22,20 @@
     <link rel="stylesheet" href="{{ asset('css/notifikasi.css') }}?v={{ filemtime(public_path('css/notifikasi.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/webgis.css') }}?v={{ filemtime(public_path('css/webgis.css')) }}">
 
+    @php
+        // modul peta + penanda versi (waktu file diubah) -> setelah deploy browser selalu ambil versi terbaru
+        $modulPeta = collect(glob(public_path('js/webgis/*/*.js')) ?: [])
+            ->mapWithKeys(fn ($f) => [asset('js/webgis/' . basename(dirname($f)) . '/' . basename($f)) => filemtime($f)]);
+    @endphp
+    {{-- import map: setiap "import ... from './core/x.js'" diarahkan ke URL ber-versi --}}
+    <script type="importmap">
+        {!! json_encode(['imports' => $modulPeta->mapWithKeys(fn ($v, $url) => [$url => $url . '?v=' . $v])->all()], JSON_UNESCAPED_SLASHES) !!}
+    </script>
+
     {{-- semua modul peta diunduh paralel sejak awal (tanpa ini browser mengunduhnya bertahap) --}}
     <link rel="modulepreload" href="{{ asset('js/webgis/main.js') }}?v={{ $webgisVersion }}">
-    @foreach (glob(public_path('js/webgis/*/*.js')) ?: [] as $modul)
-        <link rel="modulepreload" href="{{ asset('js/webgis/' . basename(dirname($modul)) . '/' . basename($modul)) }}">
+    @foreach ($modulPeta as $url => $versi)
+        <link rel="modulepreload" href="{{ $url }}?v={{ $versi }}">
     @endforeach
 </head>
 

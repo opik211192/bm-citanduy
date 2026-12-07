@@ -15,8 +15,10 @@ export function initDasLayer(config) {
             style: { color, weight: 2, dashArray: "6 4", fillColor: color, fillOpacity: 0.04 },
             onEachFeature: (feature, l) => {
                 const p = feature.properties || {};
-                const nama = p.Name ?? p.nama ?? p.NAMA ?? "DAS";
-                l.bindPopup(popupCard({ color, title: `DAS ${nama}`, subtitle: "Batas Daerah Aliran Sungai" }), POPUP_OPTIONS);
+                // nama dari data baru berbentuk "1. Citanduy" -> buang nomor urut di depan
+                const nama = String(p.DAS ?? p.Name ?? p.nama ?? p.NAMA ?? "").replace(/^\d+\.\s*/, "") || "DAS";
+                const luas = p.Luas_HA ? `${Number(p.Luas_HA).toLocaleString("id-ID", { maximumFractionDigits: 2 })} ha` : null;
+                l.bindPopup(popupCard({ color, title: `DAS ${nama}`, subtitle: "Batas Daerah Aliran Sungai", rows: [["Luas", luas]] }), POPUP_OPTIONS);
                 l._search = { name: `DAS ${nama}`, subtitle: "Batas DAS", color };
             },
         });

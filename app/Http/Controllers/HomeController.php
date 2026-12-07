@@ -120,6 +120,11 @@ class HomeController extends Controller
                 'sungai' => $cfg['sungai_colors'],
                 'das' => $cfg['das_color'],
             ],
+            // layer GeoJSON tambahan: daftar datar kunci => pengaturan (file jadi URL penuh)
+            'tambahan' => collect($cfg['layer_tambahan'] ?? [])
+                ->flatMap(fn ($grup) => $grup['layers'])
+                ->mapWithKeys(fn ($l) => [$l['key'] => array_merge($l, ['file' => asset($l['file'])])])
+                ->all(),
             'irigasi' => collect($cfg['irigasi'])->map(fn ($di) => [
                 'key' => $di['key'],
                 'label' => $di['label'],

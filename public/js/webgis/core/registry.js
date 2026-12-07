@@ -52,7 +52,7 @@ export function nearby(latlng, radius = 1000, limit = 6) {
         if (layer.getLatLng) {
             const distance = point.distanceTo(layer.getLatLng());
             if (distance <= radius) results.push({ layer, ...meta, distance });
-        } else if (layer.getBounds && layer.getBounds().contains(point) && containsPoint(layer, point)) {
+        } else if (layer.getBounds && layer.getBounds().isValid() && layer.getBounds().contains(point) && containsPoint(layer, point)) {
             results.push({ layer, ...meta, distance: null });
         }
     }
@@ -63,7 +63,8 @@ export function nearby(latlng, radius = 1000, limit = 6) {
 
 // poligon: cek titik di dalam (ray casting); garis: cukup dekat (< 50 m) ke salah satu titiknya
 function containsPoint(layer, point) {
-    const flat = (ll) => (Array.isArray(ll[0]) ? ll.flatMap(flat) : [ll]);
+    // ratakan [[LatLng,...],...] (bisa bersarang) menjadi [LatLng, ...]
+    const flat = (ll) => ll.flatMap((x) => (Array.isArray(x) ? flat(x) : [x]));
     if (layer instanceof L.Polygon) {
         return normalizeRings(layer.getLatLngs()).some((ring) => insideRing(point, ring));
     }

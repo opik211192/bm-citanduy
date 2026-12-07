@@ -1,5 +1,12 @@
 @php
     $colors = config('webgis');
+    $grupTambahan = collect(config('webgis.layer_tambahan', []));
+    // simbol legenda untuk layer tambahan: titik -> bulatan, garis -> garis, area -> kotak (putus-putus bila garis_putus)
+    $simbol = fn (array $l) => match ($l['tipe']) {
+        'titik' => 'dot',
+        'garis' => 'line',
+        default => !empty($l['garis_putus']) ? 'dash' : 'area',
+    };
     $colorOf = fn (array $map, $key) => $map[strtolower(trim((string) $key))] ?? $map['default'];
 @endphp
 
@@ -63,6 +70,14 @@
                     'layer' => 'das', 'value' => 'batas', 'label' => 'Batas DAS',
                     'color' => $colors['das_color'], 'swatch' => 'dash',
                 ])
+                @foreach ($grupTambahan->where('sisip_ke', 'das-citanduy') as $grup)
+                    @foreach ($grup['layers'] as $l)
+                        @include('webgis.partials.layer-item', [
+                            'layer' => 'tambahan', 'value' => $l['key'], 'label' => $l['label'],
+                            'color' => $l['warna_legenda'] ?? $l['warna'], 'swatch' => $simbol($l),
+                        ])
+                    @endforeach
+                @endforeach
 
                 <div class="lp-sub is-collapsed" data-group="sungai">
                     <div class="lp-sub-head" data-collapse>
@@ -132,10 +147,11 @@
             </div>
             <div class="lp-group-body">
                 @foreach ($colors['irigasi'] as $di)
-                    <div class="lp-sub" data-group="irigasi-{{ $di['key'] }}">
+                    <div class="lp-sub is-collapsed" data-group="irigasi-{{ $di['key'] }}">
                         <div class="lp-sub-head" data-collapse>
                             <svg class="ic lp-chevron"><use href="#i-chevron" /></svg>
                             <input type="checkbox" class="lp-check" data-group-toggle="irigasi-{{ $di['key'] }}" title="Semua">
+                            <span class="lp-swatch lp-swatch--area" style="--c: {{ $di['layers']['area']['color'] ?? '#94a3b8' }}"></span>
                             <span class="lp-label">DI {{ $di['label'] }}</span>
                         </div>
                         <div class="lp-sub-body">
@@ -152,6 +168,26 @@
                 @endforeach
             </div>
         </section>
+
+        {{-- ================= LAYER TAMBAHAN (config/webgis.php -> layer_tambahan) ================= --}}
+        @foreach ($grupTambahan->whereNull('sisip_ke') as $grup)
+            <section class="lp-group is-collapsed" data-group="tambahan-{{ $grup['key'] }}">
+                <div class="lp-group-head" data-collapse>
+                    <svg class="ic lp-chevron"><use href="#i-chevron" /></svg>
+                    <input type="checkbox" class="lp-check" data-group-toggle="tambahan-{{ $grup['key'] }}" title="Pilih semua">
+                    <span class="lp-group-title">{{ $grup['label'] }}</span>
+                    <span class="lp-count">{{ count($grup['layers']) }}</span>
+                </div>
+                <div class="lp-group-body">
+                    @foreach ($grup['layers'] as $l)
+                        @include('webgis.partials.layer-item', [
+                            'layer' => 'tambahan', 'value' => $l['key'], 'label' => $l['label'],
+                            'color' => $l['warna_legenda'] ?? $l['warna'], 'swatch' => $simbol($l),
+                        ])
+                    @endforeach
+                </div>
+            </section>
+        @endforeach
     </div>
 
     <div class="lp-footer">

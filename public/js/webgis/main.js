@@ -2,7 +2,8 @@
 //
 // Struktur folder:
 //   core/    -> peta, basemap, simbol titik, template popup, registry, utilitas
-//   layers/  -> satu file per jenis data (aset, airbaku, das, sungai, irigasi, bencana)
+//   layers/  -> satu file per jenis data (aset, airbaku, das, sungai, irigasi, bencana,
+//               tambahan = layer GeoJSON umum dari config/webgis.php -> layer_tambahan)
 //   ui/      -> komponen antarmuka (panel layer, pencarian, toolbar, status bar, detail)
 //
 // Konfigurasi (URL API, path GeoJSON, warna) dikirim dari Blade lewat window.WEBGIS,
@@ -14,6 +15,7 @@ import { initBencanaLayer } from "./layers/bencana.js";
 import { initDasLayer } from "./layers/das.js";
 import { initIrigasiLayer } from "./layers/irigasi.js";
 import { initSungaiLayer } from "./layers/sungai.js";
+import { initTambahanLayer } from "./layers/tambahan.js";
 import { initDetailPanel } from "./ui/detail-panel.js";
 import { initLayerPanel } from "./ui/layer-panel.js";
 import { initSearch } from "./ui/search.js";
@@ -30,6 +32,7 @@ initAsetLayer(config);
 initAirBakuLayer(config);
 initIrigasiLayer(config);
 initBencanaLayer(config);
+initTambahanLayer(config);
 
 initLayerPanel();
 initSearch();
