@@ -135,7 +135,7 @@
         const data = @json($petaData);
 
         const map = L.map('ba-map').setView(@json(config('webgis.center')), 9);
-        L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
+        L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
             maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google'
         }).addTo(map);
 

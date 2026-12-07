@@ -190,7 +190,7 @@
         const sekitar = @json($petaData['sekitar']);
 
         const map = L.map('ba-map').setView([lap.lat, lap.lng], 16);
-        L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
+        L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
             maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google'
         }).addTo(map);
 
