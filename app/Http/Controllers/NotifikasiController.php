@@ -13,6 +13,12 @@ class NotifikasiController extends Controller
 
         return response()->json([
             'belum_dibaca' => $user->unreadNotifications()->count(),
+            // angka "live" di halaman (badge sidebar, kartu dashboard)
+            'hitungan' => [
+                'bencana-menunggu' => $user->can('view laporan bencana')
+                    ? \App\Models\LaporanBencana::where('status', \App\Models\LaporanBencana::MENUNGGU)->count()
+                    : null,
+            ],
             'data' => $user->notifications()->latest()->limit(15)->get()->map(fn ($n) => [
                 'id'     => $n->id,
                 'judul'  => $n->data['judul'] ?? 'Notifikasi',

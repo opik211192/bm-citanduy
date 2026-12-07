@@ -111,3 +111,65 @@
 .nb-text small { color: #94a3b8; font-size: 11.5px; }
 
 .nb-empty { padding: 28px 14px; text-align: center; color: #64748b; font-size: 13px; }
+
+/* ---------------- pop-up notifikasi baru (pojok kanan bawah) ---------------- */
+#nb-toasts {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 5000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(360px, calc(100vw - 32px));
+    font-family: "Inter", system-ui, sans-serif;
+}
+
+.nb-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 14px 14px 16px;
+    background: #fff;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #ef4444;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .18);
+    animation: nb-in .25s ease-out;
+    transition: opacity .25s, transform .25s;
+}
+
+.nb-toast.is-hiding { opacity: 0; transform: translateX(16px); }
+.nb-toast .nb-dot { margin-top: 5px; }
+
+.nb-toast-text { flex: 1; min-width: 0; display: grid; gap: 3px; font-size: 13px; line-height: 1.4; }
+.nb-toast-text b { font-size: 14px; }
+.nb-toast-text span { color: #334155; }
+
+.nb-toast-text a {
+    justify-self: start;
+    margin-top: 4px;
+    padding: 4px 12px;
+    border-radius: 7px;
+    background: #0f172a;
+    color: #fff !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+.nb-toast-text a:hover { background: #1e293b; }
+
+.nb-toast-close {
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nb-toast-close:hover { color: #0f172a; }
+
+@keyframes nb-in { from { opacity: 0; transform: translateY(10px); } }

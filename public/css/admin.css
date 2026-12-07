@@ -133,7 +133,25 @@ h1, h2, h3, h4, h5, h6 { color: var(--a-ink); letter-spacing: -.2px; }
 .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .ad-brand-text { display: none; }
 .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .ad-sidebar-user .ad-user-text { display: none; }
 
-.main-sidebar .sidebar { padding: 8px 10px 80px; }
+/* sidebar: logo (tetap) | menu (bergulir sendiri) | kartu user (tetap) */
+.main-sidebar { display: flex !important; flex-direction: column; }
+.main-sidebar .brand-link { flex-shrink: 0; }
+
+.main-sidebar .sidebar {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto !important;
+    padding: 8px 10px 12px;
+    overflow-x: hidden;
+    overflow-y: auto !important;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.main-sidebar .sidebar:hover { scrollbar-color: #cbd5e1 transparent; }
+.main-sidebar .sidebar::-webkit-scrollbar { width: 6px; }
+.main-sidebar .sidebar::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
+.main-sidebar .sidebar:hover::-webkit-scrollbar-thumb { background: #cbd5e1; }
 
 .nav-sidebar .nav-header {
     padding: 14px 10px 6px;
@@ -193,12 +211,9 @@ h1, h2, h3, h4, h5, h6 { color: var(--a-ink); letter-spacing: -.2px; }
 
 .nav-sidebar .badge { border-radius: 999px; font-size: 10.5px; padding: 3px 7px; }
 
-/* kartu user di bawah sidebar */
+/* kartu user di bawah sidebar (di luar area menu, tidak menutupi menu) */
 .ad-sidebar-user {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -644,3 +659,35 @@ table.dataTable thead .sorting_desc::after { opacity: .25; }
 /* tombol aksi di sel tabel tidak bertumpuk */
 .ad-actions { white-space: nowrap; width: 1%; }
 .content-wrapper .table td .btn + .btn { margin-left: 4px; }
+
+/* ------------------------------------------------------------- badge sidebar */
+.nav-sidebar .nav-link > p > .badge.right {
+    min-width: 20px;
+    padding: 3px 6px;
+    text-align: center;
+    line-height: 1.2;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+/* badge berdenyut sebentar saat angkanya bertambah (diatur notifikasi.js) */
+.badge.is-bump { animation: ad-bump .6s ease-out 2; }
+
+@keyframes ad-bump {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.35); }
+}
+
+/* sidebar diperkecil (mode ikon): badge tersembunyi -> tampilkan titik merah di ikon */
+.nav-sidebar > .nav-item.has-alert > .nav-link { position: relative; }
+
+.sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nav-sidebar > .nav-item.has-alert > .nav-link .nav-icon::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 26px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--a-bad);
+    box-shadow: 0 0 0 2px #fff;
+}

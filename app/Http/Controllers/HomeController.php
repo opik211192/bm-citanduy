@@ -55,15 +55,10 @@ class HomeController extends Controller
         // Daftar ORDE sungai (file ~7MB, jadi hasilnya di-cache selama file tidak berubah)
         $pathGeoJson = public_path(config('webgis.geojson.sungai'));
         $ordes = Cache::rememberForever('webgis.sungai_ordes.' . filemtime($pathGeoJson), function () use ($pathGeoJson) {
-            $dataGeoJson = json_decode(file_get_contents($pathGeoJson), true);
+            // cukup cari pola "ORDE": <angka> — jauh lebih cepat daripada json_decode seluruh file
+            preg_match_all('/"ORDE"\s*:\s*"?(\d+)/', file_get_contents($pathGeoJson), $m);
 
-            return collect($dataGeoJson['features'])
-                ->pluck('properties.ORDE')
-                ->filter(fn ($orde) => $orde !== null)
-                ->unique()
-                ->sort()
-                ->values()
-                ->all();
+            return collect($m[1])->map(fn ($o) => (int) $o)->unique()->sort()->values()->all();
         });
 
         $webgis = $this->webgisConfig();

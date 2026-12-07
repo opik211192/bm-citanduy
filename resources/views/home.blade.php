@@ -7,6 +7,13 @@
     <title>{{ config('webgis.app_name') }} — {{ config('webgis.app_full_name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('img/citanduy.png') }}">
 
+    {{-- buka koneksi lebih awal ke CDN & server citra --}}
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://mt0.google.com">
+    <link rel="preconnect" href="https://mt1.google.com">
+    <link rel="preconnect" href="https://mt2.google.com">
+    <link rel="preconnect" href="https://mt3.google.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,6 +21,12 @@
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="{{ asset('css/notifikasi.css') }}?v={{ filemtime(public_path('css/notifikasi.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/webgis.css') }}?v={{ filemtime(public_path('css/webgis.css')) }}">
+
+    {{-- semua modul peta diunduh paralel sejak awal (tanpa ini browser mengunduhnya bertahap) --}}
+    <link rel="modulepreload" href="{{ asset('js/webgis/main.js') }}?v={{ $webgisVersion }}">
+    @foreach (glob(public_path('js/webgis/*/*.js')) ?: [] as $modul)
+        <link rel="modulepreload" href="{{ asset('js/webgis/' . basename(dirname($modul)) . '/' . basename($modul)) }}">
+    @endforeach
 </head>
 
 <body>

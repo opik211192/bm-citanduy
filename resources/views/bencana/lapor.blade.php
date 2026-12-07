@@ -175,6 +175,20 @@
     </main>
 
     {{-- ================= Berhasil ================= --}}
+    {{-- ================= Sedang mengirim ================= --}}
+    <div class="lp-sending" id="sending" hidden role="status" aria-live="polite">
+        <div class="lp-sending-card">
+            <div class="lp-sending-anim" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h2>Mengirim laporan</h2>
+            <p id="sending-text">Menyiapkan laporan…</p>
+            <div class="lp-progress"><span id="sending-bar"></span></div>
+            <div class="lp-sending-meta">
+                <span id="sending-persen">0%</span>
+                <span>Jangan tutup halaman ini</span>
+            </div>
+        </div>
+    </div>
+
     <div class="lp-success" id="success" hidden>
         <div class="lp-success-card">
             <span class="lp-success-icon"><svg class="ic"><use href="#i-check" /></svg></span>

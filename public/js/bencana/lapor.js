@@ -303,10 +303,57 @@
     form.addEventListener("input", validate);
     form.addEventListener("change", validate);
 
+    /* ---------- layar "Mengirim laporan…" ---------- */
+    const sending = $("sending");
+
+    function showSending(persen, teks) {
+        sending.hidden = false;
+        $("sending-bar").style.width = `${persen}%`;
+        $("sending-persen").textContent = `${Math.round(persen)}%`;
+        if (teks) $("sending-text").textContent = teks;
+    }
+
+    // dipanggil bila user mencoba menutup/meninggalkan halaman saat masih mengirim
+    function cegahTutup(e) {
+        e.preventDefault();
+        e.returnValue = "";
+    }
+
+    /** Kirim FormData dengan XMLHttpRequest (fetch belum bisa memberi progres unggah). */
+    function kirim(fd) {
+        return new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", cfg.storeUrl);
+            xhr.setRequestHeader("X-CSRF-TOKEN", csrf);
+            xhr.setRequestHeader("Accept", "application/json");
+            xhr.timeout = 120000;
+
+            xhr.upload.onprogress = (ev) => {
+                if (ev.lengthComputable) {
+                    // 0–90% = unggah; sisanya menunggu server menyimpan
+                    showSending((ev.loaded / ev.total) * 90, "Mengunggah foto & data laporan…");
+                }
+            };
+            xhr.upload.onload = () => showSending(92, "Menyimpan laporan…");
+
+            xhr.onload = () => {
+                let data = {};
+                try { data = JSON.parse(xhr.responseText); } catch (_) { /* bukan JSON */ }
+                if (xhr.status >= 200 && xhr.status < 300) return resolve(data);
+                if (xhr.status === 419) return reject(new Error("Sesi login habis. Muat ulang halaman lalu coba lagi."));
+                const pesan = data.errors ? Object.values(data.errors).flat() : [data.message || "Gagal mengirim laporan."];
+                reject(new Error(pesan.join("\n")));
+            };
+            xhr.onerror = () => reject(new Error("Koneksi terputus. Periksa sinyal/internet lalu coba lagi."));
+            xhr.ontimeout = () => reject(new Error("Pengiriman terlalu lama. Periksa sinyal lalu coba lagi."));
+            xhr.send(fd);
+        });
+    }
+
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
         validate();
-        if ($("btn-submit").disabled) return;
+        if ($("btn-submit").disabled || !sending.hidden) return;
 
         const fd = new FormData(form);
         fd.append("lat", state.lat);
@@ -321,26 +368,24 @@
         btn.disabled = true;
         btn.classList.add("is-loading");
         $("form-error").hidden = true;
+        showSending(2, "Menyiapkan laporan…");
+        window.addEventListener("beforeunload", cegahTutup);
 
         try {
-            const res = await fetch(cfg.storeUrl, {
-                method: "POST",
-                headers: { "X-CSRF-TOKEN": csrf, Accept: "application/json" },
-                body: fd,
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                const msg = data.errors ? Object.values(data.errors).flat().join("<br>") : data.message || "Gagal mengirim laporan.";
-                throw new Error(msg);
-            }
+            const data = await kirim(fd);
+            showSending(100, "Terkirim!");
+            await new Promise((r) => setTimeout(r, 350));
+            sending.hidden = true;
             onSuccess(data);
         } catch (err) {
-            $("form-error").innerHTML = err.message;
+            sending.hidden = true;
+            $("form-error").textContent = err.message;
             $("form-error").hidden = false;
             $("form-error").scrollIntoView({ behavior: "smooth", block: "center" });
             btn.disabled = false;
         } finally {
             btn.classList.remove("is-loading");
+            window.removeEventListener("beforeunload", cegahTutup);
         }
     });
 

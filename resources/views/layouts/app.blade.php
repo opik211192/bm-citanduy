@@ -35,12 +35,12 @@
             left: 0 !important;
             height: 100vh !important;
             min-height: 100vh !important;
-            overflow-y: auto !important;
+            overflow: hidden !important;
             z-index: 1038 !important;
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
-    <link rel="stylesheet" href="{{ asset('css/notifikasi.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/notifikasi.css') }}?v={{ filemtime(public_path('css/notifikasi.css')) }}">
     @stack('styles')
 </head>
 
@@ -190,15 +190,14 @@
                                     ? \App\Models\LaporanBencana::where('status', 'menunggu')->count()
                                     : 0;
                             @endphp
-                            <li class="nav-item {{ $menuBencanaAktif ? 'menu-open' : '' }}">
+                            <li class="nav-item {{ $menuBencanaAktif ? 'menu-open' : '' }} {{ $bencanaMenunggu ? 'has-alert' : '' }}" data-live-alert="bencana-menunggu">
                                 <a href="#" class="nav-link {{ $menuBencanaAktif ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-house-flood-water"></i>
                                     <p>
                                         Data Bencana
                                         <i class="right fas fa-angle-left"></i>
-                                        @if ($bencanaMenunggu)
-                                        <span class="right badge badge-danger" title="Laporan menunggu verifikasi">{{ $bencanaMenunggu }}</span>
-                                        @endif
+                                        <span class="right badge badge-danger" title="Laporan menunggu verifikasi"
+                                            data-live-count="bencana-menunggu" @if (!$bencanaMenunggu) hidden @endif>{{ $bencanaMenunggu }}</span>
                                     </p>
                                 </a>
 
@@ -210,9 +209,8 @@
                                             <i class="fas fa-clipboard-list nav-icon"></i>
                                             <p>
                                                 Laporan Bencana
-                                                @if ($bencanaMenunggu)
-                                                <span class="right badge badge-danger">{{ $bencanaMenunggu }}</span>
-                                                @endif
+                                                <span class="right badge badge-danger" data-live-count="bencana-menunggu"
+                                                    @if (!$bencanaMenunggu) hidden @endif>{{ $bencanaMenunggu }}</span>
                                             </p>
                                         </a>
                                     </li>
@@ -277,15 +275,15 @@
 
                         </ul>
                     </nav>
-                    <div class="ad-sidebar-user">
-                        <span class="ad-avatar">{{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</span>
-                        <span class="ad-user-text">
-                            <b>{{ Auth::user()->name }}</b>
-                            <small>{{ Auth::user()->getRoleNames()->first() ?? 'Pengguna' }}</small>
-                        </span>
-                    </div>
                 </div>
                 <!-- /.sidebar -->
+                <div class="ad-sidebar-user">
+                    <span class="ad-avatar">{{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</span>
+                    <span class="ad-user-text">
+                        <b>{{ Auth::user()->name }}</b>
+                        <small>{{ Auth::user()->getRoleNames()->first() ?? 'Pengguna' }}</small>
+                    </span>
+                </div>
             </aside>
             <!-- /.main-sidebar -->
 
@@ -313,7 +311,7 @@
     <script src="{{ asset('js/adminlte.min.js') }}"></script>
     <script src="{{ asset('js/datatables.min.js') }}"></script>
     <script src="{{ asset('js/UTMLatLng.js') }}"></script>
-    <script src="{{ asset('js/notifikasi.js') }}"></script>
+    <script src="{{ asset('js/notifikasi.js') }}?v={{ filemtime(public_path('js/notifikasi.js')) }}"></script>
     @stack('scripts')
 </body>
 

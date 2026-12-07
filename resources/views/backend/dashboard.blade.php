@@ -35,10 +35,11 @@
     {{-- ================= Angka utama ================= --}}
     <div class="db-kpis">
         @if ($bencana)
-            <a href="{{ route('bencana.admin.index', ['status' => 'menunggu']) }}" class="db-kpi {{ $bencana['status']['menunggu']['total'] ? 'is-alert' : '' }}">
+            <a href="{{ route('bencana.admin.index', ['status' => 'menunggu']) }}" class="db-kpi {{ $bencana['status']['menunggu']['total'] ? 'is-alert' : '' }}"
+                data-live-alert="bencana-menunggu" data-live-alert-class="is-alert">
                 <span class="db-kpi-icon"><i class="fas fa-bell"></i></span>
                 <span class="db-kpi-label">Menunggu verifikasi</span>
-                <span class="db-kpi-value">{{ $fmt($bencana['status']['menunggu']['total']) }}</span>
+                <span class="db-kpi-value" data-live-count="bencana-menunggu">{{ $fmt($bencana['status']['menunggu']['total']) }}</span>
                 <span class="db-kpi-sub">laporan bencana perlu dicek</span>
             </a>
             <a href="{{ route('bencana.admin.index') }}" class="db-kpi">
