@@ -28,6 +28,12 @@ export const BASEMAPS = {
         url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
         options: { maxZoom: 19, attribution: "&copy; Esri" },
     },
+    // peta jalan standar OpenStreetMap (basemap bawaan contoh-contoh Leaflet)
+    osm: {
+        label: "OpenStreetMap",
+        url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        options: { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" },
+    },
     "carto-light": {
         label: "Terang",
         url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
