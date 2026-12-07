@@ -86,36 +86,46 @@
             </div>
 
             @can('verify laporan bencana')
-                <div class="card ba-card">
+                <div class="card ba-card ba-verif-card">
                     <div class="card-header py-2"><b>Verifikasi</b></div>
                     <div class="card-body">
                         @if ($laporan->status !== 'menunggu')
                             <p class="text-muted small mb-2">Laporan ini sudah {{ strtolower($laporan->status_label) }}. Anda masih bisa mengubah keputusannya.</p>
                         @endif
-                        <form method="POST" action="{{ route('bencana.admin.verifikasi', $laporan) }}" id="form-verif">
+                        <form method="POST" action="{{ route('bencana.admin.verifikasi', $laporan) }}" id="form-verif" novalidate>
                             @csrf
+                            {{-- diisi JS: tombol yang ditekan dinonaktifkan saat memuat, jadi nilainya dikirim lewat sini --}}
+                            <input type="hidden" name="keputusan" id="input-keputusan">
                             <div class="form-group">
                                 <label class="small font-weight-bold">Catatan <span class="text-muted font-weight-normal">(wajib bila ditolak)</span></label>
-                                <textarea name="catatan" rows="3" class="form-control" placeholder="Catatan untuk pelapor…">{{ old('catatan', $laporan->catatan_verifikasi) }}</textarea>
+                                <textarea name="catatan" id="catatan-verif" rows="3" class="form-control" placeholder="Catatan untuk pelapor…">{{ old('catatan', $laporan->catatan_verifikasi) }}</textarea>
+                                <div class="invalid-feedback" id="catatan-error">Isi alasan penolakan dulu.</div>
                             </div>
                             <div class="ba-verif-btns">
-                                <button name="keputusan" value="terima" class="btn btn-success" @disabled($laporan->status === 'terverifikasi')>
+                                <button type="submit" data-keputusan="terima" data-loading="Memverifikasi…" class="btn btn-success" @disabled($laporan->status === 'terverifikasi')>
                                     <i class="fas fa-check mr-1"></i> Verifikasi &amp; tampilkan di peta
                                 </button>
-                                <button name="keputusan" value="tolak" class="btn btn-outline-danger" @disabled($laporan->status === 'ditolak')>
+                                <button type="submit" data-keputusan="tolak" data-loading="Menolak…" class="btn btn-outline-danger" @disabled($laporan->status === 'ditolak')>
                                     <i class="fas fa-times mr-1"></i> Tolak
                                 </button>
                             </div>
                         </form>
                     </div>
+
+                    {{-- lapisan memuat saat keputusan sedang disimpan --}}
+                    <div class="ba-verif-loading" id="verif-loading" hidden role="status" aria-live="polite">
+                        <span class="ba-spinner" aria-hidden="true"></span>
+                        <b id="verif-loading-judul">Menyimpan keputusan…</b>
+                        <small>Notifikasi ke pelapor &amp; grup WhatsApp dikirim otomatis.</small>
+                    </div>
                 </div>
             @endcan
 
             @can('delete laporan bencana')
-                <form method="POST" action="{{ route('bencana.admin.destroy', $laporan) }}" class="mt-3 text-right"
-                    onsubmit="return confirm('Hapus laporan {{ $laporan->kode }} beserta fotonya? Tindakan ini tidak bisa dibatalkan.')">
+                <form method="POST" action="{{ route('bencana.admin.destroy', $laporan) }}" class="mt-3 text-right" id="form-hapus"
+                    data-confirm="Hapus laporan {{ $laporan->kode }} beserta fotonya? Tindakan ini tidak bisa dibatalkan.">
                     @csrf @method('DELETE')
-                    <button class="btn btn-link btn-sm text-danger"><i class="fas fa-trash-alt mr-1"></i> Hapus laporan</button>
+                    <button type="submit" class="btn btn-link btn-sm text-danger" data-loading="Menghapus…"><i class="fas fa-trash-alt mr-1"></i> Hapus laporan</button>
                 </form>
             @endcan
         </div>
@@ -124,6 +134,54 @@
 @endsection
 
 @push('scripts')
+<script>
+    /* Animasi memuat saat Verifikasi / Tolak / Hapus ditekan */
+    (function () {
+        function tombolMemuat(btn) {
+            btn.dataset.html = btn.innerHTML;
+            btn.innerHTML = `<span class="ba-spinner ba-spinner--sm" aria-hidden="true"></span> ${btn.dataset.loading}`;
+            btn.classList.add('is-loading');
+        }
+
+        const form = document.getElementById('form-verif');
+        if (form) {
+            const catatan = document.getElementById('catatan-verif');
+            catatan.addEventListener('input', () => catatan.classList.remove('is-invalid'));
+
+            form.addEventListener('submit', function (e) {
+                const btn = e.submitter;
+                if (!btn || form.dataset.sending) return e.preventDefault();
+
+                // tolak wajib ada catatan: cek di sini supaya tidak perlu bolak-balik ke server
+                if (btn.dataset.keputusan === 'tolak' && !catatan.value.trim()) {
+                    e.preventDefault();
+                    catatan.classList.add('is-invalid');
+                    catatan.focus();
+                    return;
+                }
+
+                catatan.classList.remove('is-invalid');
+                document.getElementById('input-keputusan').value = btn.dataset.keputusan;
+                form.dataset.sending = '1';
+                tombolMemuat(btn);
+                form.querySelectorAll('button[type=submit]').forEach((b) => (b.disabled = true));
+                document.getElementById('verif-loading-judul').textContent =
+                    btn.dataset.keputusan === 'terima' ? 'Memverifikasi laporan…' : 'Menolak laporan…';
+                document.getElementById('verif-loading').hidden = false;
+            });
+        }
+
+        const hapus = document.getElementById('form-hapus');
+        if (hapus) {
+            hapus.addEventListener('submit', function (e) {
+                if (!confirm(hapus.dataset.confirm)) return e.preventDefault();
+                const btn = hapus.querySelector('button');
+                tombolMemuat(btn);
+                setTimeout(() => (btn.disabled = true), 0); // nonaktif setelah form terkirim
+            });
+        }
+    })();
+</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
