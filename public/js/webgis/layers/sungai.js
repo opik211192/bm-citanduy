@@ -47,8 +47,6 @@ export function initSungaiLayer(config) {
                             rows: [
                                 ["DAS", p.DAS ?? p.NAMDAS],
                                 ["Panjang", p.Panjang ? `${Number(p.Panjang).toLocaleString("id-ID")} m` : null],
-                                ["Keterangan", p.REMARK],
-                                ["Sumber", p.layer],
                             ],
                         }),
                         POPUP_OPTIONS,

@@ -122,6 +122,7 @@ return [
     |   sub      : atribut untuk subjudul popup (opsional)
     |   atribut  : [nama atribut => label] baris di popup
     |   satuan   : [nama atribut => satuan] (opsional)
+|   interaktif: false = hanya tampilan (tanpa popup, tidak ikut pencarian, klik tembus)
     | File disiapkan dengan: python tools/geojson/siapkan.py "<folder JSON>"
     | Grup dengan 'sisip_ke' tidak tampil sendiri, tapi disisipkan ke bagian panel yang sudah ada.
     */
@@ -129,7 +130,9 @@ return [
         [
             'key' => 'das', 'label' => 'DAS Citanduy', 'sisip_ke' => 'das-citanduy',
             'layers' => [
-                ['key' => 'ws-citanduy', 'label' => 'WS Citanduy', 'tipe' => 'area', 'warna' => '#ffffff', 'warna_legenda' => '#64748b', 'garis_putus' => false,
+                ['key' => 'ws-citanduy', 'label' => 'WS Citanduy', 'tipe' => 'area', 'warna' => '#facc15', 'garis_putus' => false,
+                 // hanya batas wilayah: tidak bisa diklik, klik tembus ke layer di bawahnya
+                 'interaktif' => false,
                  'file' => 'geojson/das/ws_citanduy.geojson', 'judul_tetap' => 'Wilayah Sungai Citanduy',
                  'atribut' => ['HECTARES' => 'Luas'], 'satuan' => ['HECTARES' => 'ha'], 'isi' => 0.02, 'tebal' => 2.5],
             ],

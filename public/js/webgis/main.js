@@ -12,7 +12,6 @@ import { createMap } from "./core/map.js";
 import { initAirBakuLayer } from "./layers/airbaku.js";
 import { initAsetLayer } from "./layers/aset.js";
 import { initBencanaLayer } from "./layers/bencana.js";
-import { initDasLayer } from "./layers/das.js";
 import { initIrigasiLayer } from "./layers/irigasi.js";
 import { initSungaiLayer } from "./layers/sungai.js";
 import { initTambahanLayer } from "./layers/tambahan.js";
@@ -26,7 +25,6 @@ const config = window.WEBGIS;
 
 createMap(config);
 
-initDasLayer(config);
 initSungaiLayer(config);
 initAsetLayer(config);
 initAirBakuLayer(config);

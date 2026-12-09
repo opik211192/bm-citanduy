@@ -42,8 +42,11 @@ function popup(cfg, feature, layer) {
 }
 
 function buat(cfg, data) {
+    const interaktif = cfg.interaktif !== false;
     const umum = {
+        interactive: interaktif, // false: tanpa popup & klik tembus ke layer di bawahnya
         onEachFeature: (feature, layer) => {
+            if (!interaktif) return;
             layer.bindPopup(() => popup(cfg, feature, layer), POPUP_OPTIONS);
             const p = feature.properties || {};
             layer._search = { name: judulFitur(cfg, p), subtitle: cfg.label, color: cfg.warna };

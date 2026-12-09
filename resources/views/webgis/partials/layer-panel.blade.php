@@ -66,10 +66,6 @@
                 <span class="lp-group-title">DAS Citanduy</span>
             </div>
             <div class="lp-group-body">
-                @include('webgis.partials.layer-item', [
-                    'layer' => 'das', 'value' => 'batas', 'label' => 'Batas DAS',
-                    'color' => $colors['das_color'], 'swatch' => 'dash',
-                ])
                 @foreach ($grupTambahan->where('sisip_ke', 'das-citanduy') as $grup)
                     @foreach ($grup['layers'] as $l)
                         @include('webgis.partials.layer-item', [
