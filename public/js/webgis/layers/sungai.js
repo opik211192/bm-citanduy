@@ -43,10 +43,11 @@ export function initSungaiLayer(config) {
                         popupCard({
                             color: colorFor(colors, orde),
                             title: nama,
-                            subtitle: `Sungai Orde ${orde}`,
+                            subtitle: "Sungai",
                             rows: [
-                                ["DAS", p.DAS ?? p.NAMDAS],
-                                ["Panjang", p.Panjang ? `${Number(p.Panjang).toLocaleString("id-ID")} m` : null],
+                                ["Orde Sungai", orde],
+                                // atribut Panjang di data dalam kilometer
+                                ["Panjang", p.Panjang ? `${Number(p.Panjang).toLocaleString("id-ID", { maximumFractionDigits: 2 })} km` : null],
                             ],
                         }),
                         POPUP_OPTIONS,
