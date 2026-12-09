@@ -1220,3 +1220,7 @@ body.detail-open .gis-detail { margin-right: 0; }
 }
 
 .tb-link--lapor:hover { background: rgba(239, 68, 68, .25); color: #fff; }
+
+/* pinch / gestur di atas popup & tooltip ditangani peta, bukan browser (cegah zoom halaman) */
+.leaflet-popup,
+.leaflet-tooltip { touch-action: none; }

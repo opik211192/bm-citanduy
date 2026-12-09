@@ -3,7 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{-- halaman peta: cegah pinch-zoom browser di HP (yang di-zoom cukup petanya) --}}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ config('webgis.app_name') }} — {{ config('webgis.app_full_name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('img/citanduy.png') }}">
 

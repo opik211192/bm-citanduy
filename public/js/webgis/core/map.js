@@ -31,6 +31,18 @@ export function createMap(config) {
 
     // ukuran peta berubah saat panel kiri/kanan dibuka-tutup
     new ResizeObserver(() => map.invalidateSize({ pan: false })).observe(map.getContainer());
+
+    // Scroll / pinch di atas popup: Leaflet menahannya di popup, sehingga browser sendiri yang
+    // memprosesnya -> pinch touchpad (Ctrl+scroll) memperbesar SELURUH HALAMAN (navbar & menu
+    // terdorong keluar layar, peta buram). Teruskan ke peta supaya yang ter-zoom adalah petanya.
+    map.on("popupopen tooltipopen", (e) => {
+        const el = (e.popup || e.tooltip)?.getElement();
+        if (!el) return;
+        // Leaflet memasang penahan scroll di isi popup (.leaflet-popup-content), bukan di kotak luarnya
+        [el, ...el.querySelectorAll(".leaflet-popup-content, .leaflet-popup-content-wrapper")].forEach((n) =>
+            L.DomEvent.off(n, "wheel", L.DomEvent.stopPropagation),
+        );
+    });
     return map;
 }
 
